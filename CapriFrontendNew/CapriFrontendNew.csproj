@@ -11,11 +11,13 @@
   <ItemGroup>
     <None Remove="Assets\Code orbit.png" />
     <None Remove="Assets\code.png" />
+    <None Remove="Assets\Cube illustration.png" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="Assets\Code orbit.png" />
     <Resource Include="Assets\code.png" />
+    <Resource Include="Assets\Cube illustration.png" />
   </ItemGroup>
 
 </Project>

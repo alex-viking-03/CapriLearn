@@ -1,11 +1,13 @@
 from fastapi import FastAPI
 
-from Controllers import (CapriController, 
-                         TaskController, 
-                         CourseController, 
-                         TaskTestCaseController, 
-                         UserController,
-                         AdminController)
+from Controllers import (AdminController,
+                         AuthController,
+                         CapriController,
+                         CourseController,
+                         LectureController,
+                         TaskController,
+                         TaskTestCaseController,
+                         LessonController)
 
 app = FastAPI(
     title = "Capri API",
@@ -17,5 +19,7 @@ app.include_router(CapriController.router)
 app.include_router(TaskController.router)
 app.include_router(CourseController.router)
 app.include_router(TaskTestCaseController.router)
-app.include_router(UserController.router)
+app.include_router(AuthController.router)
 app.include_router(AdminController.router)
+app.include_router(LectureController.router)
+app.include_router(LessonController.router)

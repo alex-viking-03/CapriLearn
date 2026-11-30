@@ -10,18 +10,21 @@ namespace CapriFrontendNew.Views.Authentication
     {
         private readonly ApiClient _apiClient;
         public event EventHandler RegisterRequired;
+        public event EventHandler<UserResponse> LoginSucceeded;
+        private readonly UserSessionService _userSessionService;
+        
+        public LoginView(ApiClient apiClient, UserSessionService userSessionService)
+        {
+            InitializeComponent();
+
+            _apiClient = apiClient;
+            _userSessionService = userSessionService;
+        }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
             RegisterRequired?.Invoke(this, EventArgs.Empty);
         }
-
-        public LoginView(ApiClient apiClient)
-        {
-            InitializeComponent();
-            _apiClient = apiClient;
-        }
-
         public async void EnterButton_Click(object sender, RoutedEventArgs e)
         {
             LoginRequest request = new LoginRequest
@@ -32,11 +35,12 @@ namespace CapriFrontendNew.Views.Authentication
 
             try
             {
-                var user = await _apiClient.PostAsync<LoginRequest, UserResponse>("api/users/login", request);
+                var user = await _apiClient.PostAsync<LoginRequest, UserResponse>("api/auth/login", request);
 
                 if(user != null)
                 {
-                    MessageBox.Show($"Добро пожаловать {user.Username}!");
+                    _userSessionService.SignIn(user);
+                    LoginSucceeded?.Invoke(this, user);
                 }
             }
             catch(HttpRequestException ex)

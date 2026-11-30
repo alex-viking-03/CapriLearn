@@ -1,20 +1,14 @@
-﻿using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+﻿using System.Windows;
 using CapriFrontendNew.Services;
 using CapriFrontendNew.Views.Authentication;
+using CapriFrontendNew.Pages;
 
 namespace CapriFrontendNew
 {
     public partial class MainWindow : Window
     {
+        private readonly UserSessionService _userSessionService = new UserSessionService();
+
         public MainWindow()
         {
             InitializeComponent();
@@ -23,7 +17,7 @@ namespace CapriFrontendNew
 
         private void ShowLogin()
         {
-            var loginView = new LoginView(new ApiClient());
+            var loginView = new LoginView(new ApiClient(), _userSessionService);
 
             loginView.RegisterRequired += (sender, args) =>
             {
@@ -31,6 +25,20 @@ namespace CapriFrontendNew
             };
 
             AuthContent.Content = loginView;
+
+            loginView.LoginSucceeded += (sender, user) =>
+            {
+                if (user is null)
+                    return;
+
+                var capriWindow = new MainCapriWindow(user);
+
+                Application.Current.MainWindow = capriWindow;
+
+                capriWindow.Show();
+
+                this.Close();
+            };
         }
 
         private void ShowRegister()
@@ -43,6 +51,11 @@ namespace CapriFrontendNew
             };
 
             AuthContent.Content = registerView;
+        }
+
+        private void Exit_Click(object sender, RoutedEventArgs e)
+        {
+            this.Close();
         }
     }
 }

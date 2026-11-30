@@ -2,22 +2,23 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from Models.Course import Course
-from Models.Task import Task
+from Models.LectureTask import LectureTask
+
 from DTOs.TaskDTO import AddUpdateTaskDTO
 
 
-def get_course_tasks(db: Session, course_id: int):
+def get_lecture_tasks(db: Session, lecture_id: int):
     statement = (
-        select(Task)
-        .where(Task.course_id == course_id)
-        .order_by(Task.order)
+        select(LectureTask)
+        .where(LectureTask.lecture_id == lecture_id)
+        .order_by(LectureTask.order)
     )
 
     return db.scalars(statement).all()
 
 
 def get_task(db: Session, task_id: int):
-    task = db.get(Task, task_id)
+    task = db.get(LectureTask, task_id)
 
     if task is None:
         return None
@@ -35,16 +36,15 @@ def get_task(db: Session, task_id: int):
 
 def add_task(
     db: Session,
-    course_id: int,
     request: AddUpdateTaskDTO
 ):
-    course = db.get(Course, course_id)
+    lecture = db.get(Course, request.lecture_id)
 
-    if course is None:
+    if lecture is None:
         return None
 
-    task = Task(
-        course_id=course_id,
+    task = LectureTask(
+        lecture_id=lecture.id,
         title=request.title,
         description=request.description,
         instructions=request.instructions,
@@ -63,7 +63,7 @@ def add_task(
 
 
 def update_task(db: Session, task_id: int, request: AddUpdateTaskDTO):
-    task = db.get(Task, task_id)
+    task = db.get(LectureTask, task_id)
 
     if task is None:
         return None
@@ -85,7 +85,7 @@ def update_task(db: Session, task_id: int, request: AddUpdateTaskDTO):
 
 
 def delete_task(db: Session, task_id: int):
-    task = db.get(Task, task_id)
+    task = db.get(LectureTask, task_id)
 
     if task is None:
         return None

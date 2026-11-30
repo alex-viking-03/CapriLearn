@@ -13,12 +13,12 @@ namespace CapriFrontendNew.Services
 
         public async Task<UserResponse?> RegisterAsync(RegisterRequest request)
         {
-            return await _apiClient.PostAsync<RegisterRequest, UserResponse>("api/users/register", request);
+            return await _apiClient.PostAsync<RegisterRequest, UserResponse>("api/auth/register", request);
         }
 
         public async Task<UserResponse?> LoginAsync(LoginRequest request)
         {
-            return await _apiClient.PostAsync<LoginRequest, UserResponse>("api/users/login", request);
+            return await _apiClient.PostAsync<LoginRequest, UserResponse>("api/auth/login", request);
         }
     }
 }

@@ -5,7 +5,7 @@ from Models.User import User
 from Enums.UserRole import UserRole
 from DTOs.UserDTO import RegisterDTO
 
-from Services.UserService import get_user_by_email, get_user_by_username
+from Services.AuthService import get_user_by_email, get_user_by_username
 from Security.PasswordHasher import hash_password
 
 def admin_exists(db: Session):

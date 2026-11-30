@@ -1,0 +1,368 @@
+﻿<Page x:Class="CapriFrontendNew.Pages.TaskPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="TaskPage"
+      Background="#0F1220"
+      FontFamily="Segoe UI">
+
+    <Page.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#D5FF55"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#1E2438"/>
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#303A58"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#AAB5D1"/>
+        <SolidColorBrush x:Key="MainTextBrush" Color="#F3F5FF"/>
+
+        <Style x:Key="PanelStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18"/>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="#10131D"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#252D45"/>
+            <Setter Property="Foreground" Value="{StaticResource MainTextBrush}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="BorderBrush" Value="#394561"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Main navigation -->
+        <Grid Grid.Row="0" Margin="24,18,24,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{StaticResource AccentBrush}"
+                        CornerRadius="7"
+                        Width="36" Height="36"
+                        Margin="0,0,10,0">
+                    <TextBlock Text="&#xE943;"
+                               FontFamily="Segoe MDL2 Assets"
+                               Foreground="#10131F"
+                               FontSize="16"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Capri"
+                               Foreground="{StaticResource MainTextBrush}"
+                               FontSize="19"
+                               FontWeight="Bold"/>
+                    <TextBlock Text="Учебная платформа"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="10"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <Button Content="Главная" Style="{StaticResource NavButtonStyle}"/>
+                <Button Content="Кампании"
+                        Style="{StaticResource NavButtonStyle}"
+                        Background="#252D45"
+                        Foreground="{StaticResource AccentBrush}"
+                        Margin="6,0,0,0"/>
+                <Button Content="Мой прогресс"
+                        Style="{StaticResource NavButtonStyle}"
+                        Margin="6,0,0,0"/>
+                <Button Content="ИИ-помощник"
+                        Style="{StaticResource NavButtonStyle}"
+                        Margin="6,0,0,0"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center">
+                <Border Background="{StaticResource AccentBrush}"
+                        Width="32" Height="32"
+                        CornerRadius="16"
+                        Margin="0,0,9,0">
+                    <TextBlock x:Name="UserInitialsText"
+                               Text="U"
+                               Foreground="#10131D"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock x:Name="UsernameText"
+                           Text="user1"
+                           Foreground="{StaticResource MainTextBrush}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Task workspace -->
+        <Grid Grid.Row="1" Margin="24,18,24,22">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.95*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="1.9*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Task statement -->
+                <Border Grid.Column="0"
+                        Style="{StaticResource PanelStyle}"
+                        VerticalAlignment="Stretch">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <TextBlock Text="Условие"
+                                       Foreground="{StaticResource MainTextBrush}"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       Margin="0,0,0,12"/>
+
+                            <TextBlock x:Name="TaskDescriptionText"
+                                       Text="Дано число n. Выведи числа от 1 до n включительно, каждое с новой строки."
+                                       Foreground="#D2D9ED"
+                                       FontSize="13"
+                                       LineHeight="20"
+                                       TextWrapping="Wrap"/>
+
+                            <Border Height="1"
+                                    Background="#303A58"
+                                    Margin="0,16,0,14"/>
+
+                            <TextBlock Text="Пример"
+                                       Foreground="{StaticResource MainTextBrush}"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Margin="0,0,0,8"/>
+
+                            <TextBlock Text="Вход:"
+                                       Foreground="{StaticResource MutedBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"/>
+                            <Border Background="#151A2A"
+                                    CornerRadius="6"
+                                    Padding="10"
+                                    Margin="0,5,0,10">
+                                <TextBlock x:Name="ExampleInputText"
+                                           Text="3"
+                                           Foreground="#D5FF55"
+                                           FontFamily="Consolas"
+                                           FontSize="13"/>
+                            </Border>
+
+                            <TextBlock Text="Выход:"
+                                       Foreground="{StaticResource MutedBrush}"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"/>
+                            <Border Background="#151A2A"
+                                    CornerRadius="6"
+                                    Padding="10"
+                                    Margin="0,5,0,0">
+                                <TextBlock x:Name="ExampleOutputText"
+                                           Text="1&#x0a;2&#x0a;3"
+                                           Foreground="#D5FF55"
+                                           FontFamily="Consolas"
+                                           FontSize="13"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+
+                            <Border Height="1"
+                                    Background="#303A58"
+                                    Margin="0,16,0,12"/>
+
+                            <Button x:Name="HintButton"
+                                    Content="Подсказка"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Code editor and result -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Style="{StaticResource PanelStyle}"
+                            Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Text="Твой код"
+                                           Foreground="{StaticResource MainTextBrush}"
+                                           FontSize="20"
+                                           FontWeight="Bold"
+                                           VerticalAlignment="Center"/>
+
+                                <Border Grid.Column="1"
+                                        Background="#293149"
+                                        CornerRadius="5"
+                                        Padding="8,4">
+                                    <TextBlock x:Name="LanguageText"
+                                               Text="Python"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               FontSize="10"
+                                               FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+
+                            <Border Grid.Row="1"
+                                    Background="#111827"
+                                    BorderBrush="#303A58"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="12">
+                                <TextBox x:Name="CodeEditor"
+                                         Background="Transparent"
+                                         Foreground="#D2D9ED"
+                                         CaretBrush="{StaticResource AccentBrush}"
+                                         SelectionBrush="#46552A"
+                                         BorderThickness="0"
+                                         FontFamily="Consolas"
+                                         FontSize="14"
+                                         AcceptsReturn="True"
+                                         AcceptsTab="True"
+                                         TextWrapping="NoWrap"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Auto"
+                                         SpellCheck.IsEnabled="False"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="ResultStatusText"
+                                   Text="Результат появится после проверки."
+                                   Foreground="{StaticResource MutedBrush}"
+                                   FontSize="11"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Margin="4,0,12,0"/>
+
+                        <Button Grid.Column="1"
+                                x:Name="CheckSolutionButton"
+                                Content="Проверить решение  →"
+                                Style="{StaticResource PrimaryButtonStyle}"/>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Lesson information and navigation -->
+            <Grid Grid.Row="1" Margin="0,18,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0">
+                    <TextBlock x:Name="LessonDirective"
+                               Text="CAPRI / PYTHON / МИССИЯ 05"
+                               Foreground="{StaticResource AccentBrush}"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Margin="0,0,0,8"/>
+
+                    <TextBlock x:Name="LessonTitle"
+                               Text="Цикл for и функция range()"
+                               Foreground="{StaticResource MainTextBrush}"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"/>
+
+                    <TextBlock x:Name="CourseName"
+                               Text="Миссия 05 · Основы Python"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="12"
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            x:Name="PreviousLessonButton"
+                            Content="← Предыдущий урок"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Left"/>
+
+                    <Button Grid.Column="2"
+                            x:Name="NextLessonButton"
+                            Content="Следующий урок  →"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Right"/>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

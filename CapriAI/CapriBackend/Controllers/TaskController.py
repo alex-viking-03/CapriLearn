@@ -4,26 +4,26 @@ from sqlalchemy.orm import Session
 from DTOs.TaskDTO import TaskDTO, AddUpdateTaskDTO
 from Database import get_db
 
-from Services import CourseService, TaskService
+from Services import LectureService, TaskService
 
 router = APIRouter(
     prefix="/api/tasks",
-    tags=["Tasks"])
+    tags=["Lecture tasks"])
 
-@router.get("/{course_id}/tasks", response_model = list[TaskDTO])
-def get_course_tasks(course_id: int,
+@router.get("/{lecture_id}/tasks", response_model = list[TaskDTO])
+def get_lecture_tasks(lecture_id: int,
                      db: Session = Depends(get_db)):
-    course = CourseService.get_course(db, course_id)
+    lecture = LectureService.get_lecture_by_id(db, lecture_id)
 
-    if course is None:
-        raise HTTPException(404, "Course not found")
+    if lecture is None:
+        raise HTTPException(404, "Lecture not found")
 
-    tasks = TaskService.get_course_tasks(db, course_id)
+    tasks = TaskService.get_lecture_tasks(db, lecture.id)
 
     return tasks
 
 @router.get("/{task_id}", response_model=TaskDTO)
-def get_task(task_id: int,
+def get_task_by_id(task_id: int,
              db: Session = Depends(get_db)):
     task = TaskService.get_task(db, task_id)
     if task is None:
@@ -31,13 +31,12 @@ def get_task(task_id: int,
 
     return TaskDTO.model_validate(task)
 
-@router.post("/{course_id}/add_task", response_model = TaskDTO)
-def add_task_to_course(course_id: int,
+@router.post("/", response_model = TaskDTO)
+def add_task_to_lecture(lecture_id: int,
                        request: AddUpdateTaskDTO,
                        db: Session = Depends(get_db)):
     task = TaskService.add_task(
         db,
-        course_id,
         request)
 
     if task is None:

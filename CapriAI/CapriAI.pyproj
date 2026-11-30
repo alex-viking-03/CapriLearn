@@ -26,13 +26,17 @@
     <Compile Include="CapriBackend\Controllers\AdminController.py" />
     <Compile Include="CapriBackend\Controllers\CapriController.py" />
     <Compile Include="CapriBackend\Controllers\CourseController.py" />
+    <Compile Include="CapriBackend\Controllers\LessonController.py" />
     <Compile Include="CapriBackend\Controllers\TaskController.py" />
+    <Compile Include="CapriBackend\Controllers\LectureController.py" />
     <Compile Include="CapriBackend\Controllers\TaskTestCaseController.py" />
-    <Compile Include="CapriBackend\Controllers\UserController.py" />
+    <Compile Include="CapriBackend\Controllers\AuthController.py" />
     <Compile Include="CapriBackend\Database.py" />
     <Compile Include="CapriBackend\DTOs\CapriEvent.py" />
     <Compile Include="CapriBackend\DTOs\CourseDTO.py" />
+    <Compile Include="CapriBackend\DTOs\LessonDTO.py" />
     <Compile Include="CapriBackend\DTOs\TaskDTO.py" />
+    <Compile Include="CapriBackend\DTOs\LectureDTO.py" />
     <Compile Include="CapriBackend\DTOs\TaskTestCaseDTO.py" />
     <Compile Include="CapriBackend\DTOs\UserDTO.py" />
     <Compile Include="CapriBackend\Enums\CapriEventType.py" />
@@ -40,11 +44,16 @@
     <Compile Include="CapriBackend\DTOs\Request.py" />
     <Compile Include="CapriBackend\Enums\ProgrammingLanguages.py" />
     <Compile Include="CapriBackend\Enums\UserRole.py" />
+    <Compile Include="CapriBackend\Models\Lecture.py" />
+    <Compile Include="CapriBackend\Models\LessonProgress.py" />
+    <Compile Include="CapriBackend\Models\Lesson.py" />
+    <Compile Include="CapriBackend\Services\LectureService.py" />
+    <Compile Include="CapriBackend\Services\LessonService.py" />
     <Compile Include="Example.py" />
     <Compile Include="CapriBackend\init_db.py" />
     <Compile Include="CapriBackend\main.py" />
     <Compile Include="CapriBackend\Models\Course.py" />
-    <Compile Include="CapriBackend\Models\Task.py" />
+    <Compile Include="CapriBackend\Models\LectureTask.py" />
     <Compile Include="CapriBackend\Models\TaskTestCase.py" />
     <Compile Include="CapriBackend\Models\User.py" />
     <Compile Include="CapriBackend\Security\PasswordHasher.py" />
@@ -52,7 +61,7 @@
     <Compile Include="CapriBackend\Services\CourseService.py" />
     <Compile Include="CapriBackend\Services\TaskService.py" />
     <Compile Include="CapriBackend\Services\TaskTestCaseService.py" />
-    <Compile Include="CapriBackend\Services\UserService.py" />
+    <Compile Include="CapriBackend\Services\AuthService.py" />
   </ItemGroup>
   <ItemGroup>
     <Interpreter Include=".venv\">
@@ -76,6 +85,7 @@
     <Folder Include="CapriBackend\Services\" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="CapriBackend\Controllers\UserController.py" />
     <Content Include="CapriFrontend\courses-styles.css" />
     <Content Include="CapriFrontend\courses.html" />
     <Content Include="CapriFrontend\index.html" />

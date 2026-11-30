@@ -4,7 +4,9 @@
 
     <Grid Background="#10131F">
 
-        <Border Margin="64,80"
+        <Border Width="500"
+                Height="400"
+                Margin="64,80"
                 Padding="28"
                 Background="#1D2337"
                 CornerRadius="12"

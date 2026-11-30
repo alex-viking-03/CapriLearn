@@ -4,7 +4,7 @@ class TaskDTO(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    course_id: int
+    lecture_id: int
     title: str
     description: str
     instructions: str
@@ -12,9 +12,10 @@ class TaskDTO(BaseModel):
     order: int
 
 class AddUpdateTaskDTO(BaseModel):
+    lecture_id: int
+    
     title: str
     description: str
     instructions: str
     starter_code: str
     order: int
-

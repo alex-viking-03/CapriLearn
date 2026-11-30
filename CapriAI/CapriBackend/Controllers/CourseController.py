@@ -54,7 +54,6 @@ def update_course(course_id: int,
 
     return CourseDTO.model_validate(course)
 
-
 @router.delete("/{course_id}/delete")
 def delete_course(course_id: int,
                   db: Session = Depends(get_db)):
@@ -66,3 +65,34 @@ def delete_course(course_id: int,
     return {
         "message": "Course was deleted successfully",
         "course_id": course_id}
+
+@router.get("/{course_id}/progress")
+def get_course_progress(course_id: int,
+                        user_id: int,
+                        db: Session = Depends(get_db)):
+    progress = CourseService.get_course_progress(db=db, course_id=course_id, user_id=user_id)
+
+    if progress == "Course not found":
+        raise HTTPException(
+            404,
+            progress)
+
+    if progress == "User not found":
+        raise HTTPException(
+            404,
+            progress)
+
+    return progress
+
+@router.get("/user/{user_id}/progress")
+def get_user_progress(user_id: int,
+                      db: Session = Depends(get_db)):
+    result = CourseService.get_whole_user_progress(db, user_id)
+
+    if result == "User not found" or result == "Course not found":
+        raise HTTPException(
+            status_code=404,
+            detail=result
+        )
+
+    return result

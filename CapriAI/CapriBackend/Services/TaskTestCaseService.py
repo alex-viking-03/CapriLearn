@@ -3,17 +3,17 @@ from sqlalchemy.orm import Session
 
 from Models.TaskTestCase import TaskTestCase
 from DTOs.TaskTestCaseDTO import AddUpdateTaskTestCaseDTO
-from Models.Task import Task
+from Models.LectureTask import LectureTask
 
 def get_test_cases(task_id: int,
                    db: Session,
                    include_hidden: bool = False):
-    task = db.get(Task, task_id)
+    task = db.get(LectureTask, task_id)
     if task is None:
         return None
 
     statement = (select(TaskTestCase)
-                 .where(TaskTestCase.task_id == task_id)
+                 .where(TaskTestCase.task_id == task.id)
                  )
     if not include_hidden:
         statement = statement.where(TaskTestCase.is_hidden.is_(False))
@@ -32,7 +32,7 @@ def get_test_by_id(case_id: int,
 def add_test_case(task_id: int,
                   request: AddUpdateTaskTestCaseDTO,
                   db: Session):
-    task = db.get(Task, task_id)
+    task = db.get(LectureTask, task_id)
 
     if task is None:
         return None

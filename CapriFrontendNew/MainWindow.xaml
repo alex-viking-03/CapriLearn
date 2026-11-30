@@ -7,6 +7,9 @@
         xmlns:local="clr-namespace:CapriFrontendNew"
         mc:Ignorable="d"
         Title="Capri | Authentication"
+        WindowStyle="None"
+        WindowState="Maximized"
+        ResizeMode="NoResize"
         Height="700"
         Width="1100"
         MinHeight="600"
@@ -125,6 +128,17 @@
                        Stretch="Uniform"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"/>
+
+                <Button x:Name="Exit"
+                        Grid.Row="1"
+                        Height="40"
+                        Width="100"
+                        Style="{StaticResource PrimaryButton}"
+                        Content="Выход"
+                        VerticalAlignment="Bottom"
+                        HorizontalAlignment="Left"
+                        Margin="6"
+                        Click="Exit_Click"/>
 
             </Grid>
         </Border>
