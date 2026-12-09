@@ -4,7 +4,7 @@
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>5c54cbc3-fcae-491b-96bd-ea59c7674dca</ProjectGuid>
     <ProjectHome>.</ProjectHome>
-    <StartupFile>CapriBackend\CapriAI.py</StartupFile>
+    <StartupFile>CapriBackend\test_file.py</StartupFile>
     <SearchPath>
     </SearchPath>
     <WorkingDirectory>.</WorkingDirectory>
@@ -22,9 +22,10 @@
     <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="CapriBackend\CapriAI.py" />
+    <Compile Include="CapriBackend\Config.py" />
     <Compile Include="CapriBackend\Controllers\AdminController.py" />
     <Compile Include="CapriBackend\Controllers\CapriController.py" />
+    <Compile Include="CapriBackend\Controllers\CodeExecutionController.py" />
     <Compile Include="CapriBackend\Controllers\CourseController.py" />
     <Compile Include="CapriBackend\Controllers\LessonController.py" />
     <Compile Include="CapriBackend\Controllers\TaskController.py" />
@@ -32,28 +33,48 @@
     <Compile Include="CapriBackend\Controllers\TaskTestCaseController.py" />
     <Compile Include="CapriBackend\Controllers\AuthController.py" />
     <Compile Include="CapriBackend\Database.py" />
-    <Compile Include="CapriBackend\DTOs\CapriEvent.py" />
-    <Compile Include="CapriBackend\DTOs\CourseDTO.py" />
-    <Compile Include="CapriBackend\DTOs\LessonDTO.py" />
-    <Compile Include="CapriBackend\DTOs\TaskDTO.py" />
-    <Compile Include="CapriBackend\DTOs\LectureDTO.py" />
-    <Compile Include="CapriBackend\DTOs\TaskTestCaseDTO.py" />
-    <Compile Include="CapriBackend\DTOs\UserDTO.py" />
+    <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriAIDTO.py" />
+    <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriEvent.py" />
+    <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriMessageDTO.py" />
+    <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriTaskContextDTO.py" />
+    <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeExecutionContext.py" />
+    <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeReviewResultDTO.py" />
+    <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeSubmissionRequestDTO.py" />
+    <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeSubmissionResponseDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\CourseDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\LessonDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\TaskDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\LectureDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\TaskTestCaseDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\UserDTO.py" />
+    <Compile Include="CapriBackend\Enums\AIRoles.py" />
     <Compile Include="CapriBackend\Enums\CapriEventType.py" />
-    <Compile Include="CapriBackend\DTOs\CapriSettings.py" />
-    <Compile Include="CapriBackend\DTOs\Request.py" />
+    <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriSettings.py" />
     <Compile Include="CapriBackend\Enums\ProgrammingLanguages.py" />
     <Compile Include="CapriBackend\Enums\UserRole.py" />
+    <Compile Include="CapriBackend\Enums\Verdict.py" />
+    <Compile Include="CapriBackend\Exceptions\TaskNotFoundException.py" />
+    <Compile Include="CapriBackend\Models\AIConversation.py" />
+    <Compile Include="CapriBackend\Models\AIMessage.py" />
     <Compile Include="CapriBackend\Models\Lecture.py" />
     <Compile Include="CapriBackend\Models\LessonProgress.py" />
     <Compile Include="CapriBackend\Models\Lesson.py" />
+    <Compile Include="CapriBackend\Prompts\CapriSystemPrompt.py" />
+    <Compile Include="CapriBackend\Prompts\CodeReviewSystemPrompt.py" />
+    <Compile Include="CapriBackend\Services\CapriAIService.py" />
+    <Compile Include="CapriBackend\Services\CapriConversationService.py" />
+    <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeExecutionResult.py" />
+    <Compile Include="CapriBackend\Services\CodeExecutionService.py" />
+    <Compile Include="CapriBackend\Services\CodeReviewAIService.py" />
     <Compile Include="CapriBackend\Services\LectureService.py" />
     <Compile Include="CapriBackend\Services\LessonService.py" />
+    <Compile Include="CapriBackend\Services\PythonCodeRunner.py" />
+    <Compile Include="CapriBackend\test_file.py" />
     <Compile Include="Example.py" />
     <Compile Include="CapriBackend\init_db.py" />
     <Compile Include="CapriBackend\main.py" />
     <Compile Include="CapriBackend\Models\Course.py" />
-    <Compile Include="CapriBackend\Models\LectureTask.py" />
+    <Compile Include="CapriBackend\Models\LessonTask.py" />
     <Compile Include="CapriBackend\Models\TaskTestCase.py" />
     <Compile Include="CapriBackend\Models\User.py" />
     <Compile Include="CapriBackend\Security\PasswordHasher.py" />
@@ -76,9 +97,14 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="CapriBackend\DTOs\" />
+    <Folder Include="CapriBackend\DTOs\CapriDTOs\" />
+    <Folder Include="CapriBackend\DTOs\CodeDTOs\" />
+    <Folder Include="CapriBackend\DTOs\ModelDTOs\" />
     <Folder Include="CapriBackend\Models\" />
     <Folder Include="CapriBackend\Enums\" />
     <Folder Include="CapriBackend\Controllers\" />
+    <Folder Include="CapriBackend\Exceptions\" />
+    <Folder Include="CapriBackend\Prompts\" />
     <Folder Include="CapriFrontend\" />
     <Folder Include="CapriBackend\" />
     <Folder Include="CapriBackend\Security\" />

@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from sqlalchemy.orm import Session
 
-from DTOs.LectureDTO import LectureDTO
-from DTOs.LectureDTO import AddUpdateLectureDTO
+from DTOs.ModelDTOs.LectureDTO import LectureDTO
+from DTOs.ModelDTOs.LectureDTO import AddUpdateLectureDTO
 
 from Services import LectureService
 
@@ -16,7 +16,7 @@ router = APIRouter(
 @router.get("/{lesson_id}/lesson_lecture", response_model=list[LectureDTO])
 def get_lectures(lesson_id: int,
                  db: Session = Depends(get_db)):
-    lectures = LectureService.get_course_lectures(lesson_id, db)
+    lectures = LectureService.get_lesson_lectures(lesson_id, db)
 
     return lectures
 

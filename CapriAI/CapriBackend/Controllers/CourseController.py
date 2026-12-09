@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from Services import CourseService
 
 from Database import get_db
-from DTOs.CourseDTO import CourseDTO, AddUpdateCourseDTO
+from DTOs.ModelDTOs.CourseDTO import CourseDTO, AddUpdateCourseDTO
 
 router = APIRouter(
     prefix="/api/courses",

@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from Models.User import User
-from DTOs.UserDTO import LogInDTO, RegisterDTO
+from DTOs.ModelDTOs.UserDTO import LogInDTO, RegisterDTO
 from Security.PasswordHasher import hash_password, verify_password
 
 def get_user_by_email(email: str, db: Session):

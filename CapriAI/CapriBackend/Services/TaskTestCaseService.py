@@ -2,13 +2,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from Models.TaskTestCase import TaskTestCase
-from DTOs.TaskTestCaseDTO import AddUpdateTaskTestCaseDTO
-from Models.LectureTask import LectureTask
+from DTOs.ModelDTOs.TaskTestCaseDTO import AddUpdateTaskTestCaseDTO
+from Models.LessonTask import LessonTask
 
 def get_test_cases(task_id: int,
                    db: Session,
                    include_hidden: bool = False):
-    task = db.get(LectureTask, task_id)
+    task = db.get(LessonTask, task_id)
     if task is None:
         return None
 
@@ -32,7 +32,7 @@ def get_test_by_id(case_id: int,
 def add_test_case(task_id: int,
                   request: AddUpdateTaskTestCaseDTO,
                   db: Session):
-    task = db.get(LectureTask, task_id)
+    task = db.get(LessonTask, task_id)
 
     if task is None:
         return None

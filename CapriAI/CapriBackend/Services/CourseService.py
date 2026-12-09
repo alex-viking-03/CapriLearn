@@ -1,11 +1,11 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from DTOs.CourseDTO import AddUpdateCourseDTO
+from DTOs.ModelDTOs.CourseDTO import AddUpdateCourseDTO
 from Models.Course import Course
 from Models.LessonProgress import LessonProgress
-from Models.LectureTask import LectureTask
-from Models.Lecture import Lecture
+from Models.LessonTask import LessonTask
+from Models.Lesson import Lesson
 from Models.User import User
 
 def get_courses(db: Session):
@@ -81,20 +81,20 @@ def get_course_progress(db: Session, course_id: int, user_id: int):
     if user is None:
         return "User not found"
 
-    statement = (select(func.count(LectureProgress.id))
-               .join(Lecture, LectureProgress.lecture_id == Lecture.id)
+    statement = (select(func.count(LessonProgress.id))
+               .join(Lesson, LessonProgress.lesson_id == Lesson.id)
                .where(
-                   Lecture.course_id == course.id,
-                   LectureProgress.user_id == user.id,
-                   LectureProgress.is_completed.is_(True)
+                   Lesson.course_id == course.id,
+                   LessonProgress.user_id == user.id,
+                   LessonProgress.is_completed.is_(True)
                    )
                )
 
     completed_tasks = db.scalar(statement) or 0
 
     amount_of_tasks = db.scalar(
-        select(func.count(Lecture.id))
-        .where(Lecture.course_id == course.id)
+        select(func.count(Lesson.id))
+        .where(Lesson.course_id == course.id)
         ) or 0
 
     if amount_of_tasks != 0:

@@ -2,7 +2,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from Models.Course import Course
-from DTOs.LectureDTO import AddUpdateLectureDTO
+from DTOs.ModelDTOs.LectureDTO import AddUpdateLectureDTO
 
 from Models.Lesson import Lesson
 from Models.Lecture import Lecture
@@ -57,9 +57,9 @@ def update_lecture(lecture_id: int, request: AddUpdateLectureDTO, db: Session):
 
     lesson = db.get(Lesson, request.lesson_id)
     if lesson is None:
-        return "course not found"
+        return "Lesson not found"
 
-    lecture.course_id = lesson.id
+    lecture.lesson_id = lesson.id
     lecture.title = request.title
     lecture.explanation = request.explanation
     lecture.code_example = request.code_example

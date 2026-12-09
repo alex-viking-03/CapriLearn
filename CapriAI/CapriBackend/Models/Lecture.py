@@ -9,7 +9,7 @@ class Lecture(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
 
     title: Mapped[str] = mapped_column(String(150), nullable=False)
-    lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id"), nullable=False)
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False)
     explanation: Mapped[str] = mapped_column(Text, nullable=False)
     code_example: Mapped[str | None] = mapped_column(Text, nullable=True)
 

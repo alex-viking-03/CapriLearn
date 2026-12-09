@@ -8,7 +8,7 @@ from Models.Lesson import Lesson
 from Models.User import User
 from Models.LessonProgress import LessonProgress
 
-from DTOs.LessonDTO import AddUpdateLessonDTO
+from DTOs.ModelDTOs.LessonDTO import AddUpdateLessonDTO
 
 
 def get_course_lessons(db: Session, course_id: int):
@@ -21,7 +21,7 @@ def get_course_lessons(db: Session, course_id: int):
     return db.scalars(statement).all()
 
 
-def get_lesson(db: Session, lesson_id: int):
+def get_lesson_by_id(db: Session, lesson_id: int):
     lesson = db.get(Lesson, lesson_id)
 
     if lesson is None:
@@ -102,6 +102,7 @@ def delete_lesson(db: Session, lesson_id: int):
 
     return lesson
 
+
 def start_lesson(user_id: int,
                db: Session,
                lesson_id: int):
@@ -116,7 +117,7 @@ def start_lesson(user_id: int,
         return None
 
     statement = (select(LessonProgress)
-                 .where(LessonProgress.lecture_id == lesson.id,
+                 .where(LessonProgress.lesson_id == lesson.id,
                         LessonProgress.user_id == user.id))
 
     progress = db.scalar(statement)
@@ -142,7 +143,7 @@ def start_lesson(user_id: int,
     return progress
 
 
-def finish_lecture(user_id: int,
+def finish_lesson(user_id: int,
                 lesson_id: int,
                 db: Session):
     lesson = db.get(Lesson, lesson_id)
@@ -154,7 +155,7 @@ def finish_lecture(user_id: int,
         return None
 
     statement = (select(LessonProgress)
-                 .where(LessonProgress.lecture_id == lesson.id,
+                 .where(LessonProgress.lesson_id == lesson.id,
                         LessonProgress.user_id == user.id))
 
     progress = db.scalar(statement)

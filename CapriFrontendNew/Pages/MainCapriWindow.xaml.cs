@@ -18,7 +18,14 @@ namespace CapriFrontendNew.Pages
 
         public void NavigateTo(Page page)
         {
+            MainFrame.NavigationService.RemoveBackEntry();
+
             MainFrame.Navigate(page);
+
+            while (MainFrame.NavigationService.CanGoBack)
+            {
+                MainFrame.NavigationService.RemoveBackEntry();
+            }
         }
     }
 }

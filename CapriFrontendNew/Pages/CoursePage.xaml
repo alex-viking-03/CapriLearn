@@ -307,13 +307,6 @@
                                                            FontWeight="SemiBold"
                                                            VerticalAlignment="Center"
                                                            Margin="10,0,8,0"/>
-
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding Status}"
-                                                           Foreground="{StaticResource AccentBrush}"
-                                                           FontSize="10"
-                                                           FontWeight="Bold"
-                                                           VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

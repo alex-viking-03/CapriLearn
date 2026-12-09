@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Header
 
 from sqlalchemy.orm import Session
 
-from DTOs.UserDTO import ChangeUserRoleDTO, UserDTO, RegisterDTO
+from DTOs.ModelDTOs.UserDTO import ChangeUserRoleDTO, UserDTO, RegisterDTO
 from Database import get_db
 from Services.AdminService import create_first_admin, change_user_role as change_user_role_service
 from Enums.UserRole import UserRole

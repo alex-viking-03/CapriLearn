@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from DTOs.LessonDTO import LessonDTO, AddUpdateLessonDTO
+from DTOs.ModelDTOs.LessonDTO import LessonDTO, AddUpdateLessonDTO
 from Database import get_db
 
 from Services import CourseService, LessonService

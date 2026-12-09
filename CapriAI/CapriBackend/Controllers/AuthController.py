@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from sqlalchemy.orm import Session
 
-from DTOs.UserDTO import UserDTO, RegisterDTO, LogInDTO
+from DTOs.ModelDTOs.UserDTO import UserDTO, RegisterDTO, LogInDTO
 from Database import get_db
 from Services.AuthService import register_user, login_user
 router = APIRouter(

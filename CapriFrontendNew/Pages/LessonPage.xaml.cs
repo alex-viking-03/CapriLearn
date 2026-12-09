@@ -2,6 +2,7 @@
 using CapriFrontendNew.Models.Authentication;
 using CapriFrontendNew.Services;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -10,15 +11,20 @@ namespace CapriFrontendNew.Pages
 {
     public partial class LessonPage : Page
     {
-        private readonly TaskResponse _task;
+        private readonly LessonResponse _lesson;
         private readonly UserResponse _user;
         private readonly CourseProgressResponse _course;
         private readonly ApiClient _apiClient = new ApiClient();
         public ObservableCollection<LectureResponse> Lectures { get; } = new();
-        public LessonPage(TaskResponse task, UserResponse user, CourseProgressResponse course)
+
+        public List<TaskResponse> Tasks {  get; } = new();
+        private int _currentTaskIndex = 0;
+        private bool _isTaskCompleted = false;
+
+        public LessonPage(LessonResponse lesson, UserResponse user, CourseProgressResponse course)
         {
             InitializeComponent();
-            _task = task;
+            _lesson = lesson;
             _user = user;
             _course = course;
 
@@ -33,11 +39,13 @@ namespace CapriFrontendNew.Pages
                 UserInitialsText.Text = _user.Username.Substring(0, 1);
             }
 
-            LessonDirective.Text = $"CAPRI/{_course.Language.ToUpper()}/УРОК {_task.Order:D2}";
-            LessonTitle.Text = _task.Title;
+            LessonDirective.Text = $"CAPRI/{_course.Language.ToUpper()}/УРОК {_lesson.Order:D2}";
+            LessonTitle.Text = _lesson.Title;
             CourseName.Text = _course.Title;
 
-            var lectures = await _apiClient.GetAsync<List<LectureResponse>>($"/api/task_lecture/task/{_task.Id}/task_lecture");
+            await GetTasks();
+
+            var lectures = await _apiClient.GetAsync<List<LectureResponse>>($"/api/lecture/{_lesson.Id}/lesson_lecture");
             
             if(lectures == null)
             {
@@ -56,7 +64,7 @@ namespace CapriFrontendNew.Pages
             Lectures.Clear();
             foreach(var lecture in lectures.OrderBy(l => l.Order))
             {
-                Lectures.Add(lecture);
+                Lectures.Add(lecture);  
             }
         }
 
@@ -105,9 +113,32 @@ namespace CapriFrontendNew.Pages
 
         private void TaskButton_Click(object sender, RoutedEventArgs e)
         {
-            if(sender is MainCapriWindow window)
+            if(Tasks == null)
             {
-                window.NavigateTo(new TaskPage(_user, _task, _course));
+                return;
+            }
+
+            if(Window.GetWindow(this) is MainCapriWindow window)
+            {
+                window.NavigateTo(new TaskPage(_user, Tasks, _course));
+            }
+        }
+
+        private async Task GetTasks()
+        {
+            var tasks = await _apiClient.GetAsync<List<TaskResponse>>($"/api/tasks/{_lesson.Id}/tasks");
+
+            if(tasks == null)
+            {
+                MessageBox.Show("There are no tasks");
+                return;
+            }
+
+            Tasks.Clear();
+
+            foreach(var task in tasks)
+            {
+                Tasks.Add(task);
             }
         }
     }

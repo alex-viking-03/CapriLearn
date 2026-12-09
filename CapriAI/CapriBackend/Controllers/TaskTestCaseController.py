@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from DTOs.TaskTestCaseDTO import TaskTestCaseDTO, AddUpdateTaskTestCaseDTO
+from DTOs.ModelDTOs.TaskTestCaseDTO import TaskTestCaseDTO, AddUpdateTaskTestCaseDTO
 from Database import get_db
 from Services import TaskTestCaseService
 router = APIRouter(

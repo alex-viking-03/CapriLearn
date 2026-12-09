@@ -3,11 +3,11 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from Database import Base
 
-class LectureTask(Base):
-    __tablename__ = "lecture_tasks"
+class LessonTask(Base):
+    __tablename__ = "lesson_tasks"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    lecture_id: Mapped[int] = mapped_column(ForeignKey("lectures.id"), nullable=False)
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"), nullable=False)
     title: Mapped[str] = mapped_column(String(150), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     instructions: Mapped[str] = mapped_column(Text, nullable=False)

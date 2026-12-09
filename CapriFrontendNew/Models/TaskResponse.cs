@@ -7,8 +7,8 @@ namespace CapriFrontendNew.Models
         [JsonPropertyName("id")]
         public int Id { get; set; }
 
-        [JsonPropertyName("lecture_id")]
-        public int LectureId { get; set; }
+        [JsonPropertyName("lesson_id")]
+        public int LessonId { get; set; }
 
         [JsonPropertyName("title")]
         public string Title { get; set; } = string.Empty;

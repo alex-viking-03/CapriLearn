@@ -105,12 +105,16 @@
                         Orientation="Horizontal"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
-                <Button Content="Главная" Style="{StaticResource NavButtonStyle}"/>
-                <Button Content="Кампании"
+                <Button x:Name="MainButton"
+                        Content="Главная" Style="{StaticResource NavButtonStyle}"
+                        Click="MainButton_Click"/>
+                <Button x:Name="CompanyButton"
+                        Content="Кампании"
                         Style="{StaticResource NavButtonStyle}"
                         Background="#252D45"
                         Foreground="{StaticResource AccentBrush}"
-                        Margin="6,0,0,0"/>
+                        Margin="6,0,0,0"
+                        Click="CompanyButton_Click"/>
                 <Button Content="Мой прогресс"
                         Style="{StaticResource NavButtonStyle}"
                         Margin="6,0,0,0"/>
@@ -349,16 +353,10 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-
-                    <Button Grid.Column="0"
-                            x:Name="PreviousLessonButton"
-                            Content="← Предыдущий урок"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            HorizontalAlignment="Left"/>
-
                     <Button Grid.Column="2"
                             x:Name="NextLessonButton"
-                            Content="Следующий урок  →"
+                            Content="Следующее задание  →"
+                            IsEnabled="False"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Right"/>
                 </Grid>

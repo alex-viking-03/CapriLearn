@@ -12,8 +12,8 @@ class LessonProgress(Base):
     __table_args__ = (UniqueConstraint("user_id", "lesson_id"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey(column="users.id"), nullable=False)
-    lesson_id: Mapped[int] = mapped_column(ForeignKey(column="lessons.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey(column="users.id", ondelete="CASCADE"), nullable=False)
+    lesson_id: Mapped[int] = mapped_column(ForeignKey(column="lessons.id", ondelete="CASCADE"), nullable=False)
     is_completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
