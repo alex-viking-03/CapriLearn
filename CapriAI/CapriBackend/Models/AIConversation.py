@@ -20,7 +20,7 @@ class AIConversation(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
 
     user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id", ondelete = "CASCADE"), nullable = False)
-    task_id: Mapped[int] = mapped_column(Integer, ForeignKey("lesson_tasks.id", ondelete = "CASCADE"), nullable = False)
+    task_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("lesson_tasks.id", ondelete = "CASCADE"), nullable = True, default = None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable = False, default = lambda: datetime.now(timezone.utc))
 
     messages: Mapped[list["AIMessage"]] = relationship(

@@ -34,6 +34,7 @@
     <Compile Include="CapriBackend\Controllers\AuthController.py" />
     <Compile Include="CapriBackend\Database.py" />
     <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriAIDTO.py" />
+    <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriSubmissionDTO.py" />
     <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriEvent.py" />
     <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriMessageDTO.py" />
     <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriTaskContextDTO.py" />
@@ -53,7 +54,9 @@
     <Compile Include="CapriBackend\Enums\ProgrammingLanguages.py" />
     <Compile Include="CapriBackend\Enums\UserRole.py" />
     <Compile Include="CapriBackend\Enums\Verdict.py" />
+    <Compile Include="CapriBackend\Exceptions\ConversationNotFoundException.py" />
     <Compile Include="CapriBackend\Exceptions\TaskNotFoundException.py" />
+    <Compile Include="CapriBackend\Exceptions\UserNotFoundException.py" />
     <Compile Include="CapriBackend\Models\AIConversation.py" />
     <Compile Include="CapriBackend\Models\AIMessage.py" />
     <Compile Include="CapriBackend\Models\Lecture.py" />

@@ -1,11 +1,14 @@
 from fastapi import APIRouter, HTTPException, Depends
 
 from Exceptions.TaskNotFoundException import TaskNotFoundException
-from DTOs.CapriDTOs.CapriSettings import CapriSettings
-from DTOs.CapriDTOs.CapriMessageDTO import CapriMessageRequestDTO, CapriMessageResponseDTO
-from DTOs.CodeDTOs.CodeExecutionResult import CodeExecutionResult
+from Exceptions.UserNotFoundException import UserNotFoundException
+from Exceptions.ConversationNotFoundException import ConversationNotFoundException
 
 from Services.CapriConversationService import process_capri_message
+
+from DTOs.CapriDTOs.CapriSettings import CapriSettings
+from DTOs.CapriDTOs.CapriMessageDTO import CapriMessageRequestDTO, CapriMessageResponseDTO
+from DTOs.CapriDTOs.CapriSubmissionDTO import CapriSubmissionDTO
 
 from sqlalchemy.orm import Session
 
@@ -22,29 +25,60 @@ async def health():
         "status": "healthy"
     }
 
-@router.post("/message", response_model=CapriMessageResponseDTO)
-def ask_capri(request: CapriMessageRequestDTO,
-              checkup_results: CodeExecutionResult,
+@router.post("/submit", response_model=CapriMessageResponseDTO)
+def check_code_with_capri(request: CapriSubmissionDTO,
               db: Session = Depends(get_db)):
     try:
-        result = process_capri_message(request, checkup_results,db)
+        result = process_capri_message(request, db)
+    
     except TaskNotFoundException:
         raise HTTPException(
             404,
-            "Task not found")
+            "Task not found"
+            )
+    
+    except ConversationNotFoundException:
+        raise HTTPException(
+            404,
+            "Conversation not found"
+            )
 
-    if result == "User not found":
+    except UserNotFoundException:
         raise HTTPException(
             404,
-            result)
-    if result == "Task not found":
+            "User not found"
+            )
+
+    except TypeError as ex:
+        raise HTTPException(
+            400,
+            str(ex))
+
+    return CapriMessageResponseDTO(response=result)
+
+@router.post("/message", response_model=CapriMessageResponseDTO)
+def ask_capri(request: CapriMessageRequestDTO,
+              db: Session = Depends(get_db)):
+    try:
+        result = process_capri_message(request, db)
+    
+    except UserNotFoundException:
         raise HTTPException(
             404,
-            result)
-    if result == "Conversation not found":
+            "User not found"
+            )
+
+    except ConversationNotFoundException:
         raise HTTPException(
             404,
-            result)
+            "Conversation not found"
+            )
+    
+    except TypeError as ex:
+        raise HTTPException(
+            400,
+            str(ex)
+        )
 
     return CapriMessageResponseDTO(response=result)
 

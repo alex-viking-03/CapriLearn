@@ -2,11 +2,16 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from Exceptions.TaskNotFoundException import TaskNotFoundException
+from Exceptions.UserNotFoundException import UserNotFoundException
+from Exceptions.ConversationNotFoundException import ConversationNotFoundException
 
+from DTOs.CapriDTOs.CapriSubmissionDTO import CapriSubmissionDTO
 from DTOs.CapriDTOs.CapriMessageDTO import CapriMessageRequestDTO
 from DTOs.CapriDTOs.CapriTaskContextDTO import CapriTaskContextDTO
-from DTOs.CodeDTOs.CodeExecutionResult import CodeExecutionResult
-from DTOs.CodeDTOs.CodeReviewResultDTO import CodeReviewResultDTO
+from DTOs.CodeDTOs.CodeSubmissionRequestDTO import CodeSubmissionRequestDTO
+
+from Services.CodeExecutionService import execute_code
+from Services.CodeReviewAIService import review_student_code
 
 from Models.AIConversation import AIConversation
 from Models.AIMessage import AIMessage
@@ -19,18 +24,14 @@ from Services.CapriAIService import send_message_to_capri
 
 from Enums.AIRoles import AIRoles
 
-def get_or_create_conversation(user_id: int, task_id: int, db: Session):
+def get_or_create_conversation(user_id: int, db: Session, task_id: int | None = None):
     user = db.get(User, user_id)
     if user is None:
-        return "User not found"
-
-    task = db.get(LessonTask, task_id)
-    if task is None:
-        return "Task not found"
+        raise UserNotFoundException("User not found")
     
     statement = (select(AIConversation)
                  .where(AIConversation.user_id == user.id,
-                        AIConversation.task_id == task.id)
+                        AIConversation.task_id == task_id)
                  )
 
     conversation = db.scalar(statement)
@@ -40,7 +41,7 @@ def get_or_create_conversation(user_id: int, task_id: int, db: Session):
 
     new_conversation = AIConversation(
         user_id = user.id,
-        task_id = task.id)
+        task_id = task_id)
 
     try:
         db.add(new_conversation)
@@ -56,7 +57,7 @@ def add_message(conversation_id: int, role: AIRoles, content: str, db: Session):
     conversation = db.get(AIConversation, conversation_id)
 
     if conversation is None:
-        return None
+        raise ConversationNotFoundException("Conversation not found")
 
     message = AIMessage(
         conversation_id = conversation.id,
@@ -91,31 +92,33 @@ def get_conversation_history(conversation_id: int, db: Session):
 
     return response
 
-def process_capri_message(request: CapriMessageRequestDTO,
-                          db: Session,
-                          checkup_results: CodeExecutionResult | None,
-                          code_review: CodeReviewResultDTO | None):
-    task_context = get_task_context(request.task_id, db)
-    conversation = get_or_create_conversation(request.user_id, request.task_id, db)
+def process_capri_message(request: CapriMessageRequestDTO | CapriSubmissionDTO,
+                          db: Session):
+    if isinstance(request, CapriSubmissionDTO):
+        task_context = get_task_context(task_id=request.task_id, db=db)
+        conversation = get_or_create_conversation(user_id=request.user_id, db=db, task_id=request.task_id)
+        
+        checkup_request = CodeSubmissionRequestDTO(task_id=request.task_id, code=request.content)
+        checkup_results = execute_code(db=db, request=checkup_request)
 
-    if conversation == "Task not found":
-        return conversation
-    if conversation == "User not found":
-        return conversation
+        code_review = review_student_code(code=request.content, task_context=task_context, checkup_result=checkup_results)   
+    elif isinstance(request, CapriMessageRequestDTO):
+        conversation = get_or_create_conversation(user_id=request.user_id, db=db)
+    else:
+        raise TypeError("Unsupported Capri request type")
 
-    message = add_message(conversation.id, AIRoles.USER, request.content, db)
+    add_message(conversation_id=conversation.id, role=AIRoles.USER, content=request.content, db=db)
 
-    if message is None:
-        return "Conversation not found"
+    context = get_conversation_history(conversation_id=conversation.id, db=db)
 
-    context = get_conversation_history(conversation.id, db)
+    if isinstance(request, CapriSubmissionDTO):
+        capri_response = send_message_to_capri(user_message=context, task_context=task_context, checkup_results=checkup_results, code_review=code_review)
+    elif isinstance(request, CapriMessageRequestDTO):
+        capri_response = send_message_to_capri(user_message=context)
+    else:
+        raise TypeError("Unsupported Capri request type")
 
-    capri_response = send_message_to_capri(context, task_context, checkup_results, code_review)
-
-    assistant_message = add_message(conversation.id, AIRoles.ASSISTANT, capri_response, db)
-
-    if assistant_message is None:
-        return "Conversation not found"
+    add_message(conversation_id=conversation.id, role=AIRoles.ASSISTANT, content=capri_response, db=db)
 
     return capri_response
 
