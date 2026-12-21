@@ -1,6 +1,7 @@
-﻿using CapriFrontendNew.Models;
-using CapriFrontendNew.Models.Authentication;
+﻿using CapriFrontendNew.Models.Authentication;
+using CapriFrontendNew.Models.Course;
 using CapriFrontendNew.Services;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -30,6 +31,19 @@ namespace CapriFrontendNew.Pages
             try
             {
                 var courses = await _apiClient.GetAsync<List<CourseProgressResponse>>($"/api/courses/user/{_user.Id}/progress");
+
+                foreach (var course in courses)
+                {
+                    Debug.WriteLine($"Курс: {course.Title}");
+                    Debug.WriteLine($"Следующий урок: {course.NextLessonId}");
+
+                    foreach (var lesson in course.Lessons)
+                    {
+                        Debug.WriteLine(
+                            $"{lesson.Order}. {lesson.Title} | Completed: {lesson.IsCompleted} | Next: {lesson.IsNext}"
+                        );
+                    }
+                }
 
                 CoursesItemControl.ItemsSource = courses;
             }

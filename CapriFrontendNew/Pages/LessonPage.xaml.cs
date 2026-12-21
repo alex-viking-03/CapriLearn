@@ -1,5 +1,8 @@
-﻿using CapriFrontendNew.Models;
-using CapriFrontendNew.Models.Authentication;
+﻿using CapriFrontendNew.Models.Authentication;
+using CapriFrontendNew.Models.Course;
+using CapriFrontendNew.Models.Lecture;
+using CapriFrontendNew.Models.Lesson;
+using CapriFrontendNew.Models.Tasks;
 using CapriFrontendNew.Services;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
@@ -11,17 +14,15 @@ namespace CapriFrontendNew.Pages
 {
     public partial class LessonPage : Page
     {
-        private readonly LessonResponse _lesson;
+        private readonly LessonWithProgressResponse _lesson;
         private readonly UserResponse _user;
         private readonly CourseProgressResponse _course;
         private readonly ApiClient _apiClient = new ApiClient();
         public ObservableCollection<LectureResponse> Lectures { get; } = new();
 
         public List<TaskResponse> Tasks {  get; } = new();
-        private int _currentTaskIndex = 0;
-        private bool _isTaskCompleted = false;
 
-        public LessonPage(LessonResponse lesson, UserResponse user, CourseProgressResponse course)
+        public LessonPage(LessonWithProgressResponse lesson, UserResponse user, CourseProgressResponse course)
         {
             InitializeComponent();
             _lesson = lesson;
@@ -120,7 +121,7 @@ namespace CapriFrontendNew.Pages
 
             if(Window.GetWindow(this) is MainCapriWindow window)
             {
-                window.NavigateTo(new TaskPage(_user, Tasks, _course));
+                window.NavigateTo(new TaskPage(_user, Tasks, _course, _lesson.Id));
             }
         }
 

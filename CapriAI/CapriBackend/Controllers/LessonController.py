@@ -32,7 +32,7 @@ def get_course_lessons(course_id: int,
 @router.get("/{lesson_id}", response_model=LessonDTO)
 def get_lesson_by_id(lesson_id: int, 
                      db: Session = Depends(get_db)):
-    lesson = LessonService.get_lesson(db, lesson_id)
+    lesson = LessonService.get_lesson_by_id(db, lesson_id)
 
     if lesson is None:
         raise HTTPException(404, "Lesson not found")

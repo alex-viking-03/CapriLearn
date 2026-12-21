@@ -9,6 +9,7 @@ from Models.Lecture import Lecture
 from Models.Lesson import Lesson
 from Models.AIMessage import AIMessage
 from Models.AIConversation import AIConversation
+from Models.GameLevel import GameLevel
 
 Base.metadata.create_all(engine)
 

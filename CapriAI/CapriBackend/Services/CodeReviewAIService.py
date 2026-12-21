@@ -29,7 +29,7 @@ def review_student_code(
     task_context_string = task_context.model_dump_json(indent=2, ensure_ascii=False)
     checkup_result_string = json.dumps(
         {
-            "response": checkup_result.response.model_dump(),
+            "response": checkup_result.response.model_dump(mode="json"),
             "context": asdict(checkup_result.context)
         },
         ensure_ascii=False,
@@ -44,7 +44,7 @@ def review_student_code(
 {CODE_REVIEW_SYSTEM_PROMPT}\n\n
 Полный контекст текущего задания:\n
 {task_context_string}\n
-\nРезультаты проверки тестов:\n
+\nРезультат выполнения игрового уровня:\n
 {checkup_result_string}""",
             
             input=code)
@@ -71,6 +71,8 @@ def review_student_code(
             return create_uncertain_result("ИИ не вернул текст проверки")
         
         result = "\n".join(result)
+        
+        result = result[result.find("{"):result.rfind("}") + 1]
 
         try:
             return CodeReviewResultDTO.model_validate_json(result)

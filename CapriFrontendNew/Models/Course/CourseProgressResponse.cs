@@ -1,6 +1,7 @@
-﻿using System.Text.Json.Serialization;
+﻿using CapriFrontendNew.Models.Lesson;
+using System.Text.Json.Serialization;
 
-namespace CapriFrontendNew.Models
+namespace CapriFrontendNew.Models.Course
 {
     public class CourseProgressResponse
     {
@@ -26,5 +27,11 @@ namespace CapriFrontendNew.Models
 
         [JsonPropertyName("percentage")]
         public float Percentage { get; set; }
+
+        [JsonPropertyName("lessons")]
+        public List<LessonWithProgressResponse> Lessons { get; set; } = new();
+
+        [JsonPropertyName("next_lesson_id")]
+        public int? NextLessonId { get; set; }
     }
 }

@@ -30,7 +30,7 @@ def send_message_to_capri(user_message: str,
             indent=2
         )
 
-        instructions += f"\n\nРезультаты тестов:\n{checkup_results_text}"
+        instructions += f"\n\nРезультат выполнения игрового уровня:\n{checkup_results_text}"
 
     if code_review is not None:
         code_review_text = code_review.model_dump_json(ensure_ascii=False, indent=2)

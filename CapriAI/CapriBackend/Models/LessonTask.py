@@ -1,5 +1,5 @@
 from sqlalchemy import String, Integer, Text, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from Database import Base
 
@@ -13,3 +13,9 @@ class LessonTask(Base):
     instructions: Mapped[str] = mapped_column(Text, nullable=False)
     starter_code: Mapped[str] = mapped_column(Text, nullable=False)
     order: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    game_level: Mapped["GameLevel | None"] = relationship(
+        back_populates="task",
+        uselist=False,
+        cascade="all, delete-orphan"
+        )

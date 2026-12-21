@@ -27,6 +27,7 @@
     <Compile Include="CapriBackend\Controllers\CapriController.py" />
     <Compile Include="CapriBackend\Controllers\CodeExecutionController.py" />
     <Compile Include="CapriBackend\Controllers\CourseController.py" />
+    <Compile Include="CapriBackend\Controllers\GameLevelController.py" />
     <Compile Include="CapriBackend\Controllers\LessonController.py" />
     <Compile Include="CapriBackend\Controllers\TaskController.py" />
     <Compile Include="CapriBackend\Controllers\LectureController.py" />
@@ -42,8 +43,12 @@
     <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeReviewResultDTO.py" />
     <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeSubmissionRequestDTO.py" />
     <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeSubmissionResponseDTO.py" />
+    <Compile Include="CapriBackend\DTOs\GameDTOs\GameLevelDTO.py" />
+    <Compile Include="CapriBackend\DTOs\GameDTOs\GameResultDTO.py" />
     <Compile Include="CapriBackend\DTOs\ModelDTOs\CourseDTO.py" />
     <Compile Include="CapriBackend\DTOs\ModelDTOs\LessonDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\LessonProgressResponseDTO.py" />
+    <Compile Include="CapriBackend\DTOs\ModelDTOs\LessonWithProgressDTO.py" />
     <Compile Include="CapriBackend\DTOs\ModelDTOs\TaskDTO.py" />
     <Compile Include="CapriBackend\DTOs\ModelDTOs\LectureDTO.py" />
     <Compile Include="CapriBackend\DTOs\ModelDTOs\TaskTestCaseDTO.py" />
@@ -55,10 +60,12 @@
     <Compile Include="CapriBackend\Enums\UserRole.py" />
     <Compile Include="CapriBackend\Enums\Verdict.py" />
     <Compile Include="CapriBackend\Exceptions\ConversationNotFoundException.py" />
+    <Compile Include="CapriBackend\Exceptions\GameLevelNotFoundException.py" />
     <Compile Include="CapriBackend\Exceptions\TaskNotFoundException.py" />
     <Compile Include="CapriBackend\Exceptions\UserNotFoundException.py" />
     <Compile Include="CapriBackend\Models\AIConversation.py" />
     <Compile Include="CapriBackend\Models\AIMessage.py" />
+    <Compile Include="CapriBackend\Models\GameLevel.py" />
     <Compile Include="CapriBackend\Models\Lecture.py" />
     <Compile Include="CapriBackend\Models\LessonProgress.py" />
     <Compile Include="CapriBackend\Models\Lesson.py" />
@@ -69,7 +76,9 @@
     <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeExecutionResult.py" />
     <Compile Include="CapriBackend\Services\CodeExecutionService.py" />
     <Compile Include="CapriBackend\Services\CodeReviewAIService.py" />
+    <Compile Include="CapriBackend\Services\GameLevelService.py" />
     <Compile Include="CapriBackend\Services\LectureService.py" />
+    <Compile Include="CapriBackend\Services\LessonProgressService.py" />
     <Compile Include="CapriBackend\Services\LessonService.py" />
     <Compile Include="CapriBackend\Services\PythonCodeRunner.py" />
     <Compile Include="CapriBackend\test_file.py" />
@@ -103,25 +112,18 @@
     <Folder Include="CapriBackend\DTOs\CapriDTOs\" />
     <Folder Include="CapriBackend\DTOs\CodeDTOs\" />
     <Folder Include="CapriBackend\DTOs\ModelDTOs\" />
+    <Folder Include="CapriBackend\DTOs\GameDTOs\" />
     <Folder Include="CapriBackend\Models\" />
     <Folder Include="CapriBackend\Enums\" />
     <Folder Include="CapriBackend\Controllers\" />
     <Folder Include="CapriBackend\Exceptions\" />
     <Folder Include="CapriBackend\Prompts\" />
-    <Folder Include="CapriFrontend\" />
     <Folder Include="CapriBackend\" />
     <Folder Include="CapriBackend\Security\" />
     <Folder Include="CapriBackend\Services\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="CapriBackend\Controllers\UserController.py" />
-    <Content Include="CapriFrontend\courses-styles.css" />
-    <Content Include="CapriFrontend\courses.html" />
-    <Content Include="CapriFrontend\index.html" />
-    <Content Include="CapriFrontend\lessons-cards-style.css" />
-    <Content Include="CapriFrontend\lessons-cards.html" />
-    <Content Include="CapriFrontend\register.html" />
-    <Content Include="CapriFrontend\styles.css" />
     <Content Include="CapriBackend\Services\__init__.py" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />

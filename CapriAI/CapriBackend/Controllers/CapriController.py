@@ -54,7 +54,7 @@ def check_code_with_capri(request: CapriSubmissionDTO,
             400,
             str(ex))
 
-    return CapriMessageResponseDTO(response=result)
+    return result
 
 @router.post("/message", response_model=CapriMessageResponseDTO)
 def ask_capri(request: CapriMessageRequestDTO,
@@ -80,7 +80,7 @@ def ask_capri(request: CapriMessageRequestDTO,
             str(ex)
         )
 
-    return CapriMessageResponseDTO(response=result)
+    return result
 
 @router.get("/state")
 async def get_capri_state():

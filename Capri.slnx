@@ -1,7 +1,12 @@
 <Solution>
+  <Folder Name="/PythonBridge/">
+    <File Path="run_game.py" />
+    <File Path="student_code.py" />
+    <File Path="student_program.py" />
+  </Folder>
   <Project Path="CapriAI/CapriAI.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="5c54cbc3-fcae-491b-96bd-ea59c7674dca">
     <Build Project="false" />
   </Project>
-  <Project Path="CapriAPI/CapriAPI.csproj" Id="6f1a79ae-79cc-4cec-8fc7-3722c94d7ef7" />
   <Project Path="CapriFrontendNew/CapriFrontendNew.csproj" Id="dc89592a-cbfe-413c-8af0-4498dcd80ea8" />
+  <Project Path="CapriGameEngine/CapriGameEngine.csproj" Id="c6055870-4221-4399-a6fa-c3742851ecd7" />
 </Solution>

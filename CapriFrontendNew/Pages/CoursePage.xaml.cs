@@ -1,6 +1,8 @@
-﻿using CapriFrontendNew.Models;
-using CapriFrontendNew.Models.Authentication;
+﻿using CapriFrontendNew.Models.Authentication;
+using CapriFrontendNew.Models.Course;
+using CapriFrontendNew.Models.Lesson;
 using CapriFrontendNew.Services;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -9,8 +11,8 @@ namespace CapriFrontendNew.Pages
     public partial class CoursePage : Page
     {
         private readonly UserResponse _user;
-        private LessonResponse? _nextLesson;
-        private readonly CourseProgressResponse _course;
+        private CourseProgressResponse _course;
+        private LessonWithProgressResponse? _nextLesson;
         private readonly ApiClient _apiClient = new ApiClient();
 
         public CoursePage(UserResponse user, CourseProgressResponse course)
@@ -28,15 +30,7 @@ namespace CapriFrontendNew.Pages
             }
 
             CourseTitleText.Text = _course.Title;
-
-            if (_course.Description != null)
-            {
-                CourseDescriptionText.Text = _course.Description;
-            }
-            else
-            {
-                CourseDescriptionText.Text = string.Empty;
-            }
+            CourseDescriptionText.Text = _course.Description ?? string.Empty;
 
             Loaded += CourseWindow_Loaded;
         }
@@ -45,40 +39,61 @@ namespace CapriFrontendNew.Pages
         {
             try
             {
-                var lessons = await _apiClient.GetAsync<List<LessonResponse>>($"/api/lessons/course/{_course.CourseId}");
-                
-                SetNextLecture(lessons);
+                var courses = await _apiClient.GetAsync<List<CourseProgressResponse>>(
+                    $"/api/courses/user/{_user.Id}/progress"
+                );
 
-                CourseProgressText.Text = $"{_course.CompletedTasks} из {_course.AmountOfTasks} уроков";
+                var updatedCourse = courses?.FirstOrDefault(
+                    course => course.CourseId == _course.CourseId
+                );
+
+                if (updatedCourse == null)
+                {
+                    MessageBox.Show("Не удалось загрузить прогресс курса.");
+                    return;
+                }
+
+                _course = updatedCourse;
+
+                SetNextLecture(_course.Lessons);
+
+                CourseProgressText.Text =
+                    $"{_course.CompletedTasks} из {_course.AmountOfTasks} уроков";
+
                 CourseProgressBar.Value = _course.Percentage;
                 CourseLevelText.Text = $"Уровень сложности: {_course.Difficulty}";
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error:\n{ex.Message}",
-                    "Error",
+                MessageBox.Show(
+                    $"Ошибка загрузки курса:\n{ex.Message}",
+                    "Ошибка",
                     MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                    MessageBoxImage.Error
+                );
             }
         }
 
-        private void SetNextLecture(List<LessonResponse> lessons)
+        private void SetNextLecture(List<LessonWithProgressResponse> lessons)
         {
-            var orderedLessons = lessons.OrderBy(t => t.Order).ToList();
+            var orderedLessons = lessons.OrderBy(lesson => lesson.Order).ToList();
+
             TasksItemsControl.ItemsSource = orderedLessons;
 
-            _nextLesson = orderedLessons.FirstOrDefault();
+            _nextLesson = orderedLessons.FirstOrDefault(lesson => lesson.IsNext);
 
             if (_nextLesson == null)
             {
-                NextMissionTitleText.Text = "Все задания завершены";
-                NextMissionDescriptionText.Text = "В этом курсе пока нет заданий на выполнение";
+                NextMissionTitleText.Text = "Все уроки завершены";
+                NextMissionDescriptionText.Text =
+                    "Поздравляем! Ты прошёл весь курс.";
+
                 StartMissionButton.IsEnabled = false;
                 return;
             }
 
-            NextMissionDescriptionText.Text = _nextLesson.Description;
             NextMissionTitleText.Text = _nextLesson.Title;
+            NextMissionDescriptionText.Text = _nextLesson.Description;
 
             StartMissionButton.IsEnabled = true;
         }
@@ -95,6 +110,7 @@ namespace CapriFrontendNew.Pages
             {
                 return;
             }
+
 
             if(Window.GetWindow(this) is MainCapriWindow window)
             {

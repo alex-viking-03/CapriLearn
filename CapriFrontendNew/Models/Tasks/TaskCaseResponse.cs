@@ -1,7 +1,7 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace CapriFrontendNew.Models
+namespace CapriFrontendNew.Models.Tasks
 {
     public class TaskCaseResponse
     {

@@ -2,6 +2,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from DTOs.ModelDTOs.CourseDTO import AddUpdateCourseDTO
+
+from Services.LessonService import get_course_lessons_with_progress
+
 from Models.Course import Course
 from Models.LessonProgress import LessonProgress
 from Models.LessonTask import LessonTask
@@ -90,22 +93,22 @@ def get_course_progress(db: Session, course_id: int, user_id: int):
                    )
                )
 
-    completed_tasks = db.scalar(statement) or 0
+    completed_lessons = db.scalar(statement) or 0
 
-    amount_of_tasks = db.scalar(
+    amount_of_lessons = db.scalar(
         select(func.count(Lesson.id))
         .where(Lesson.course_id == course.id)
         ) or 0
 
-    if amount_of_tasks != 0:
-        percentage = completed_tasks / amount_of_tasks * 100
+    if amount_of_lessons != 0:
+        percentage = completed_lessons / amount_of_lessons * 100
     else:
         percentage = 0
 
     return {
         "course_id": course.id,
-        "amount_of_tasks": amount_of_tasks,
-        "completed_tasks": completed_tasks,
+        "amount_of_tasks": amount_of_lessons,
+        "completed_tasks": completed_lessons,
         "percentage": percentage
         }
 
@@ -125,6 +128,12 @@ def get_whole_user_progress(db: Session, user_id: int):
         if progress == "Course not found" or progress == "User not found":
             return progress
 
+        lesson_progress = get_course_lessons_with_progress(
+                            db,
+                            course.id,
+                            user.id
+                        )
+
         result.append({
             "course_id": course.id,
             "title": course.title,
@@ -133,7 +142,9 @@ def get_whole_user_progress(db: Session, user_id: int):
             "language": course.language,
             "amount_of_tasks": progress["amount_of_tasks"],
             "completed_tasks": progress["completed_tasks"],
-            "percentage": progress["percentage"]
+            "percentage": progress["percentage"],
+            "lessons": lesson_progress["lessons"],
+            "next_lesson_id": lesson_progress["next_lesson_id"]
             })
 
     return result

@@ -42,5 +42,23 @@ namespace CapriFrontendNew.Services
             return await response.Content
                 .ReadFromJsonAsync<TResponse>();
         }
+
+        public async Task<TResponse?> PostAsync<TResponse>(string endpoint)
+        {
+            var response = await _httpClient.PostAsync(endpoint, null);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+
+                throw new HttpRequestException(
+                    error,
+                    null,
+                    response.StatusCode
+                );
+            }
+
+            return await response.Content.ReadFromJsonAsync<TResponse>();
+        }
     }
 }

@@ -1,0 +1,2 @@
+class GameLevelNotFoundException(Exception):
+    pass

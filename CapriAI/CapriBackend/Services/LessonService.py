@@ -177,3 +177,57 @@ def finish_lesson(user_id: int,
         raise
 
     return progress
+
+def get_course_lessons_with_progress(
+    db: Session,
+    course_id: int,
+    user_id: int
+):
+    lessons = get_course_lessons(db, course_id)
+
+    if not lessons:
+        return {
+            "lessons": [],
+            "next_lesson_id": None
+        }
+
+    statement = select(LessonProgress).where(
+        LessonProgress.user_id == user_id,
+        LessonProgress.lesson_id.in_([lesson.id for lesson in lessons])
+    )
+
+    progress_records = db.scalars(statement).all()
+
+    progress_map = {
+        progress.lesson_id: progress.is_completed
+        for progress in progress_records
+    }
+
+    next_lesson_id = next(
+        (
+            lesson.id
+            for lesson in lessons
+            if not progress_map.get(lesson.id, False)
+        ),
+        None
+    )
+
+    result = []
+
+    for lesson in lessons:
+        is_completed = progress_map.get(lesson.id, False)
+
+        result.append({
+            "id": lesson.id,
+            "course_id": lesson.course_id,
+            "title": lesson.title,
+            "description": lesson.description,
+            "order": lesson.order,
+            "is_completed": is_completed,
+            "is_next": lesson.id == next_lesson_id
+        })
+
+    return {
+        "lessons": result,
+        "next_lesson_id": next_lesson_id
+    }
