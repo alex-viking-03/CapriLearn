@@ -1,4 +1,4 @@
-from Enums.ProgrammingLanguages import ProgrammingLanguage
+from Enums.ProgrammingLanguages import ProgrammingLanguages
 from pydantic import BaseModel, Field 
 
 class CapriTaskContextDTO(BaseModel):
@@ -6,4 +6,4 @@ class CapriTaskContextDTO(BaseModel):
     task_title: str
     task_description: str
     task_instructions: str
-    language: ProgrammingLanguage
+    language: ProgrammingLanguages

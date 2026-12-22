@@ -5,27 +5,78 @@ from DTOs.ModelDTOs.CourseDTO import AddUpdateCourseDTO
 
 from Services.LessonService import get_course_lessons_with_progress
 
+from Enums.CourseStatus import CourseStatus
+
 from Models.Course import Course
 from Models.LessonProgress import LessonProgress
 from Models.LessonTask import LessonTask
 from Models.Lesson import Lesson
 from Models.User import User
 
-def get_courses(db: Session):
+def get_courses(
+    db: Session,
+    user_id: int | None = None,
+    my_courses: bool = False,
+    search: str | None = None,
+    language: str | None = None,
+    difficulty: int | None = None
+):
     statement = select(Course)
+
+    if my_courses:
+        if user_id is None:
+            return []
+
+        statement = statement.where(
+            Course.author_id == user_id
+        )
+
+    else:
+        statement = statement.where(
+            Course.status == CourseStatus.PUBLISHED
+        )
+
+    if search:
+        statement = statement.where(
+            Course.title.ilike(f"%{search.strip()}%")
+        )
+
+    if language:
+        statement = statement.where(
+            Course.language == language
+        )
+
+    if difficulty is not None:
+        statement = statement.where(
+            Course.difficulty == difficulty
+        )
+
+    statement = statement.order_by(Course.id.desc())
+
     return db.scalars(statement).all()
+
 
 def get_course(db: Session, course_id: int):
     return db.get(Course, course_id)
 
-def add_course(db: Session, title: str, description: str,
-               language: str, difficulty: int):
+
+def add_course(
+    db: Session,
+    author_id: int,
+    request: AddUpdateCourseDTO
+):
+    author = db.get(User, author_id)
+
+    if author is None:
+        return None
 
     course = Course(
-        title=title,
-        description=description,
-        language=language,
-        difficulty=difficulty
+        title=request.title,
+        description=request.description,
+        language=request.language,
+        difficulty=request.difficulty,
+        author_id=author.id,
+        status=CourseStatus.DRAFT
     )
 
     try:
@@ -38,16 +89,26 @@ def add_course(db: Session, title: str, description: str,
 
     return course
 
-def update_course(db: Session, course_id: int, request: AddUpdateCourseDTO):
+
+
+def update_course(
+    db: Session,
+    course_id: int,
+    author_id: int,
+    request: AddUpdateCourseDTO
+):
     course = db.get(Course, course_id)
 
     if course is None:
         return None
 
+    if course.author_id != author_id:
+        return False
+
     course.title = request.title
     course.description = request.description
-    course.difficulty = request.difficulty
     course.language = request.language
+    course.difficulty = request.difficulty
 
     try:
         db.commit()
@@ -58,11 +119,20 @@ def update_course(db: Session, course_id: int, request: AddUpdateCourseDTO):
 
     return course
 
-def delete_course(db: Session, course_id: int):
+
+
+def delete_course(
+    db: Session,
+    course_id: int,
+    author_id: int
+):
     course = db.get(Course, course_id)
 
     if course is None:
         return None
+
+    if course.author_id != author_id:
+        return False
 
     try:
         db.delete(course)
@@ -72,6 +142,7 @@ def delete_course(db: Session, course_id: int):
         raise
 
     return course
+
 
 def get_course_progress(db: Session, course_id: int, user_id: int):
     course = db.get(Course, course_id)
@@ -111,6 +182,8 @@ def get_course_progress(db: Session, course_id: int, user_id: int):
         "completed_tasks": completed_lessons,
         "percentage": percentage
         }
+
+
 
 def get_whole_user_progress(db: Session, user_id: int):
     user = db.get(User, user_id)

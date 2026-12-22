@@ -1,5 +1,5 @@
 from enum import Enum
 
-class ProgrammingLanguage(str, Enum):
+class ProgrammingLanguages(str, Enum):
     PYTHON = "Python"
     CSHARP = "C#"

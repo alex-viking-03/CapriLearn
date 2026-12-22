@@ -56,6 +56,7 @@
     <Compile Include="CapriBackend\Enums\AIRoles.py" />
     <Compile Include="CapriBackend\Enums\CapriEventType.py" />
     <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriSettings.py" />
+    <Compile Include="CapriBackend\Enums\CourseStatus.py" />
     <Compile Include="CapriBackend\Enums\ProgrammingLanguages.py" />
     <Compile Include="CapriBackend\Enums\UserRole.py" />
     <Compile Include="CapriBackend\Enums\Verdict.py" />
@@ -90,6 +91,8 @@
     <Compile Include="CapriBackend\Models\TaskTestCase.py" />
     <Compile Include="CapriBackend\Models\User.py" />
     <Compile Include="CapriBackend\Security\PasswordHasher.py" />
+    <Compile Include="CapriBackend\Security\TokenService.py" />
+    <Compile Include="CapriBackend\Dependencies\Auth.py" />
     <Compile Include="CapriBackend\Services\AdminService.py" />
     <Compile Include="CapriBackend\Services\CourseService.py" />
     <Compile Include="CapriBackend\Services\TaskService.py" />

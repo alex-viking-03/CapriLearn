@@ -5,7 +5,7 @@ from DTOs.CodeDTOs.CodeExecutionResult import CodeExecutionResult
 from DTOs.CodeDTOs.CodeExecutionContext import CodeExecutionContext
 from DTOs.CodeDTOs.CodeSubmissionResponseDTO import CodeSubmissionResponseDTO
 
-from Enums.ProgrammingLanguages import ProgrammingLanguage
+from Enums.ProgrammingLanguages import ProgrammingLanguages
 
 
 task_context = CapriTaskContextDTO(
@@ -13,7 +13,7 @@ task_context = CapriTaskContextDTO(
     task_title="Вывод имени",
     task_description="Создай переменную name и присвой ей строку Capri.",
     task_instructions="Выведи значение переменной name на экран.",
-    language=ProgrammingLanguage.PYTHON
+    language=ProgrammingLanguages.PYTHON
 )
 
 # Имитируем ситуацию, когда тесты пройдены,

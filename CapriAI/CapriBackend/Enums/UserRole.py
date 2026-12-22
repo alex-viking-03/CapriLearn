@@ -2,5 +2,5 @@ from enum import Enum
 
 class UserRole(str, Enum):
     ADMIN = "Admin"
-    TEACHER = "Teacher"
+    MODERATOR = "Moderator"
     STUDENT = "Student"

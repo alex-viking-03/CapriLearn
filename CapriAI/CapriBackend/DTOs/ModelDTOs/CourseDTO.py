@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict
 
+from Enums.CourseStatus import CourseStatus
+
 class AddUpdateCourseDTO(BaseModel):
     title: str
     description: str
@@ -14,3 +16,5 @@ class CourseDTO(BaseModel):
     description: str
     language: str
     difficulty: int
+    author_id: int | None
+    status: CourseStatus

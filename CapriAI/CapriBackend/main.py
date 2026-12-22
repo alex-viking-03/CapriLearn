@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from Security.TokenService import validate_configuration
 
 from Controllers import (AdminController,
                          AuthController,
@@ -11,6 +12,8 @@ from Controllers import (AdminController,
                          CodeExecutionController,
                          LessonProgressController,
                          GameLevelController)
+
+validate_configuration()
 
 app = FastAPI(
     title = "Capri API",
