@@ -198,13 +198,19 @@ namespace CapriFrontendNew.Pages
                     CapriResponseText.Text = "Capri сейчас недоступен.";
                 }
 
-                _isCorrect = completed && verdict != "Fail";
+                bool needsLevel = _currentLevel.Mechanics.RequireCompletion;
+
+                _isCorrect = needsLevel
+                    ? completed && verdict != "Fail"
+                    : verdict == "Pass";
                 NextTaskButton.IsEnabled = _isCorrect;
 
-                ResultStatusText.Text = !completed ? "Уровень не пройден."
-                    : verdict == "Fail" ? "Уровень пройден, но задание выполнено не полностью."
+                ResultStatusText.Text =
+                    needsLevel && !completed ? "Уровень не пройден."
+                    : verdict == "Fail" ? "Задание пока выполнено не полностью."
                     : verdict == "Pass" ? "Задание выполнено!"
-                    : "Уровень пройден. Проверить код не удалось.";
+                    : needsLevel ? "Уровень пройден. Проверить код не удалось."
+                    : "Проверить код не удалось, попробуй ещё раз.";
             }
             catch (InvalidOperationException ex)
             {

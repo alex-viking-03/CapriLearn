@@ -62,31 +62,30 @@ def add_task(
     return task
 
 
-    def update_task(db: Session, task_id: int, request: AddUpdateTaskDTO):
-        task = db.get(LessonTask, task_id)
+def update_task(db: Session, task_id: int, request: AddUpdateTaskDTO):
+    task = db.get(LessonTask, task_id)
+    if task is None:
+        return "Task not found"
 
-        if task is None:
-            return "Task not found"
+    lesson = db.get(Lesson, request.lesson_id)
+    if lesson is None:
+        return "Lesson not found"
 
-        lesson = db.get(Lesson, request.lesson_id)
-        if lesson is None:
-            return "Lesson not found"
+    task.lesson_id = request.lesson_id
+    task.title = request.title
+    task.description = request.description
+    task.instructions = request.instructions
+    task.starter_code = request.starter_code
+    task.order = request.order
 
-        task.lesson_id = request.lesson_id
-        task.title = request.title
-        task.description = request.description
-        task.instructions = request.instructions
-        task.starter_code = request.starter_code
-        task.order = request.order
+    try:
+        db.commit()
+        db.refresh(task)
+    except Exception:
+        db.rollback()
+        raise
 
-        try:
-            db.commit()
-            db.refresh(task)
-        except Exception:
-            db.rollback()
-            raise
-
-        return task
+    return task
 
 
 def delete_task(db: Session, task_id: int):
