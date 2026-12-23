@@ -135,7 +135,11 @@ def process_capri_message(
             logger.exception("Capri response failed")
             capri_response = "Я сейчас не могу ответить. Попробуй запустить решение ещё раз чуть позже."
     else:
-        capri_response = send_message_to_capri(user_message=context)
+        try:
+            capri_response = send_message_to_capri(user_message=context)
+        except Exception:
+            logger.exception("Capri message response failed")
+            capri_response = "Я сейчас не могу ответить. Попробуй написать ещё раз чуть позже."
 
     add_message(
         conversation_id=conversation.id,

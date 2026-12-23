@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/code", tags=["Code Execution"])
 
 
 @router.post("/execute", response_model=CodeExecutionResult)
-async def execute_code_controller(
+def execute_code_controller(
     request: CodeSubmissionRequestDTO,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),

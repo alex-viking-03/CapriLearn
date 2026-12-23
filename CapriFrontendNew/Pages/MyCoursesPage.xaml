@@ -3,24 +3,6 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="#10131F">
     <Page.Resources>
-        <SolidColorBrush x:Key="CardBrush" Color="#1D2337"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#303B5B"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#F3F3FF"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#AAB4D0"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#D5FF62"/>
-        <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Background" Value="#2A3551"/>
-            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Margin" Value="5,0,0,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="Foreground" Value="#10131F"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-        </Style>
     </Page.Resources>
 
     <Grid Margin="34">
@@ -36,21 +18,23 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Мои курсы" Foreground="{StaticResource TextBrush}" FontSize="28" FontWeight="Bold"/>
-                <TextBlock Text="Создавайте курс и управляйте его материалами и статусом публикации." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
+                <TextBlock Text="Мои курсы" Foreground="{StaticResource CapriTextBrush}" FontSize="28" FontWeight="Bold"/>
+                <TextBlock Text="Создавайте курс и управляйте его материалами и статусом публикации." Foreground="{StaticResource CapriMutedBrush}" Margin="0,5,0,0"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="На главную" Style="{StaticResource ActionButton}" Click="Back_Click"/>
-                <Button Content="＋ Создать курс" Style="{StaticResource PrimaryButton}" Click="Create_Click"/>
+                <Button Content="На главную" Style="{StaticResource LinkButton}" Click="Back_Click"/>
+                <Button Content="＋ Создать с Capri" Style="{StaticResource CapriPrimaryButton}" Click="Create_Click"/>
+                <Button Content="Создать вручную" Style="{StaticResource CapriSecondaryButton}" Click="CreateManual_Click" Margin="8,0,0,0"/>
+                <Button x:Name="ModerationButton" Content="Очередь модерации" Style="{StaticResource CapriSecondaryButton}" Click="Moderation_Click" Margin="8,0,0,0" Visibility="Collapsed"/>
             </StackPanel>
         </Grid>
 
-        <TextBlock x:Name="StatusText" Grid.Row="1" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,12"/>
+        <TextBlock x:Name="StatusText" Grid.Row="1" Foreground="{StaticResource CapriMutedBrush}" Margin="0,0,0,12"/>
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
             <ItemsControl x:Name="CoursesList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
+                        <Border Background="{StaticResource CapriPanelBrush}" BorderBrush="{StaticResource CapriPanelBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -58,20 +42,20 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Course.Title}" Foreground="{StaticResource TextBrush}" FontSize="17" FontWeight="Bold"/>
+                                        <TextBlock Text="{Binding Course.Title}" Foreground="{StaticResource CapriTextBrush}" FontSize="17" FontWeight="Bold"/>
                                         <Border Background="{Binding StatusBrush}" CornerRadius="10" Padding="9,3" Margin="12,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Course.Status}" Foreground="#10131F" FontSize="10" FontWeight="Bold"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding Course.Description}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" MaxHeight="48" Margin="0,7,12,0"/>
-                                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,7,0,0"/>
+                                    <TextBlock Text="{Binding Course.Description}" Foreground="{StaticResource CapriMutedBrush}" TextWrapping="Wrap" MaxHeight="48" Margin="0,7,12,0"/>
+                                    <TextBlock Text="{Binding Summary}" Foreground="{StaticResource CapriMutedBrush}" FontSize="11" Margin="0,7,0,0"/>
                                 </StackPanel>
                                 <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                    <Button Content="Редактировать" Style="{StaticResource ActionButton}" IsEnabled="{Binding CanEdit}" Click="Edit_Click"/>
-                                    <Button Content="На модерацию" Style="{StaticResource ActionButton}" IsEnabled="{Binding CanSubmit}" Click="Submit_Click"/>
-                                    <Button Content="Вернуть в Draft" Style="{StaticResource ActionButton}" IsEnabled="{Binding CanReset}" Click="Reset_Click"/>
-                                    <Button Content="Архивировать" Style="{StaticResource ActionButton}" IsEnabled="{Binding CanArchive}" Click="Archive_Click"/>
-                                    <Button Content="Удалить" Style="{StaticResource ActionButton}" Click="Delete_Click"/>
+                                    <Button Content="Редактировать" Style="{StaticResource CapriSecondaryButton}" IsEnabled="{Binding CanEdit}" Click="Edit_Click"/>
+                                    <Button Content="На модерацию" Style="{StaticResource CapriSecondaryButton}" IsEnabled="{Binding CanSubmit}" Click="Submit_Click"/>
+                                    <Button Content="Вернуть в Draft" Style="{StaticResource CapriSecondaryButton}" IsEnabled="{Binding CanReset}" Click="Reset_Click"/>
+                                    <Button Content="Архивировать" Style="{StaticResource CapriSecondaryButton}" IsEnabled="{Binding CanArchive}" Click="Archive_Click"/>
+                                    <Button Content="Удалить" Style="{StaticResource CapriSecondaryButton}" Click="Delete_Click"/>
                                 </WrapPanel>
                             </Grid>
                         </Border>

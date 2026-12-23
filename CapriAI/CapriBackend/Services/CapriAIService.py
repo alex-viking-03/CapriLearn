@@ -20,6 +20,9 @@ def request_capri_text(
     json_schema: dict | None = None,
     schema_name: str = "capri_response",
 ) -> str:
+    if not OPENROUTER_KEY or not OPENROUTER_KEY.strip():
+        raise CapriAIRequestError("AI provider is not configured")
+
     request_options = {
         "model": "openrouter/auto",
         "instructions": instructions,

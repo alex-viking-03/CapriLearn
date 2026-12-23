@@ -1,4 +1,4 @@
-﻿<Page x:Class="CapriFrontendNew.Pages.TaskPage"
+<Page x:Class="CapriFrontendNew.Pages.TaskPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:game="clr-namespace:CapriFrontendNew.Views"
@@ -7,62 +7,6 @@
       FontFamily="Segoe UI">
 
     <Page.Resources>
-        <SolidColorBrush x:Key="AccentBrush" Color="#D5FF55"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#1E2438"/>
-        <SolidColorBrush x:Key="PanelBorderBrush" Color="#303A58"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#AAB5D1"/>
-        <SolidColorBrush x:Key="MainTextBrush" Color="#F3F5FF"/>
-
-        <Style x:Key="PanelStyle" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="16"/>
-        </Style>
-
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="Foreground" Value="#10131D"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="7"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="SecondaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#252D45"/>
-            <Setter Property="Foreground" Value="{StaticResource MainTextBrush}"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="BorderBrush" Value="#394561"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <Style x:Key="NavButtonStyle" TargetType="Button">
-            <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="9,6"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
     </Page.Resources>
 
     <Grid Margin="24,16">
@@ -83,7 +27,7 @@
 
             <StackPanel Orientation="Horizontal"
                         VerticalAlignment="Center">
-                <Border Background="{StaticResource AccentBrush}"
+                <Border Background="{StaticResource CapriAccentBrush}"
                         Width="36" Height="36"
                         CornerRadius="8"
                         Margin="0,0,10,0">
@@ -97,11 +41,11 @@
 
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Capri"
-                               Foreground="{StaticResource MainTextBrush}"
+                               Foreground="{StaticResource CapriTextBrush}"
                                FontSize="19"
                                FontWeight="Bold"/>
                     <TextBlock Text="GAME LEARNING"
-                               Foreground="{StaticResource MutedBrush}"
+                               Foreground="{StaticResource CapriMutedBrush}"
                                FontSize="9"
                                FontWeight="SemiBold"/>
                 </StackPanel>
@@ -113,36 +57,36 @@
                         VerticalAlignment="Center">
                 <Button x:Name="MainButton"
                         Content="Главная"
-                        Style="{StaticResource NavButtonStyle}"
+                        Style="{StaticResource LinkButton}"
                         Click="MainButton_Click"/>
 
                 <Button x:Name="CompanyButton"
                         Content="Кампании"
-                        Style="{StaticResource NavButtonStyle}"
+                        Style="{StaticResource LinkButton}"
                         Background="#252D45"
-                        Foreground="{StaticResource AccentBrush}"
+                        Foreground="{StaticResource CapriAccentBrush}"
                         Margin="6,0,0,0"
                         Click="CompanyButton_Click"/>
 
                 <Button Content="Мой прогресс"
-                        Style="{StaticResource NavButtonStyle}"
+                        Style="{StaticResource LinkButton}"
                         Margin="6,0,0,0"/>
 
                 <Button Content="ИИ-помощник"
-                        Style="{StaticResource NavButtonStyle}"
+                        Style="{StaticResource LinkButton}"
                         Margin="6,0,0,0"/>
             </StackPanel>
 
             <StackPanel Grid.Column="2"
                         Orientation="Horizontal"
                         VerticalAlignment="Center">
-                <Border Background="{StaticResource AccentBrush}"
+                <Border Background="{StaticResource CapriAccentBrush}"
                         Width="32" Height="32"
                         CornerRadius="16"
                         Margin="0,0,9,0">
                     <TextBlock x:Name="UserInitialsText"
                                Text="U"
-                               Foreground="#10131D"
+                               Foreground="#10131F"
                                FontWeight="Bold"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
@@ -150,7 +94,7 @@
 
                 <TextBlock x:Name="UsernameText"
                            Text="user1"
-                           Foreground="{StaticResource MainTextBrush}"
+                           Foreground="{StaticResource CapriTextBrush}"
                            FontWeight="SemiBold"
                            VerticalAlignment="Center"/>
             </StackPanel>
@@ -166,20 +110,20 @@
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="LessonDirective"
                            Text="CAPRI / PYTHON / MISSION 05"
-                           Foreground="{StaticResource AccentBrush}"
+                           Foreground="{StaticResource CapriAccentBrush}"
                            FontSize="10"
                            FontWeight="Bold"/>
 
                 <TextBlock x:Name="LessonTitle"
                            Text="Путь к выходу"
-                           Foreground="{StaticResource MainTextBrush}"
+                           Foreground="{StaticResource CapriTextBrush}"
                            FontSize="25"
                            FontWeight="Bold"
                            Margin="0,4,0,0"/>
 
                 <TextBlock x:Name="CourseName"
                            Text="Основы Python · Уровень 05"
-                           Foreground="{StaticResource MutedBrush}"
+                           Foreground="{StaticResource CapriMutedBrush}"
                            FontSize="11"
                            Margin="0,3,0,0"/>
             </StackPanel>
@@ -191,10 +135,10 @@
                     VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <Ellipse Width="8" Height="8"
-                             Fill="{StaticResource AccentBrush}"
+                             Fill="{StaticResource CapriAccentBrush}"
                              Margin="0,0,8,0"/>
                     <TextBlock Text="МИССИЯ АКТИВНА"
-                               Foreground="{StaticResource MainTextBrush}"
+                               Foreground="{StaticResource CapriTextBrush}"
                                FontSize="10"
                                FontWeight="Bold"
                                VerticalAlignment="Center"/>
@@ -214,7 +158,7 @@
 
             <!-- LEFT: MISSION OBJECTIVE -->
             <Border Grid.Column="0"
-                    Style="{StaticResource PanelStyle}">
+                    Style="{StaticResource CapriPanel}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -225,12 +169,12 @@
 
                     <StackPanel>
                         <TextBlock Text="ТВОЯ ЦЕЛЬ"
-                                   Foreground="{StaticResource AccentBrush}"
+                                   Foreground="{StaticResource CapriAccentBrush}"
                                    FontSize="10"
                                    FontWeight="Bold"/>
 
                         <TextBlock Text="Задание"
-                                   Foreground="{StaticResource MainTextBrush}"
+                                   Foreground="{StaticResource CapriTextBrush}"
                                    FontSize="19"
                                    FontWeight="Bold"
                                    Margin="0,6,0,0"/>
@@ -246,14 +190,14 @@
 
                     <Border Grid.Row="1"
                             Height="1"
-                            Background="#303A58"
+                            Background="#303A56"
                             Margin="0,16,0,14"/>
 
                     <ScrollViewer Grid.Row="2"
                                   VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <TextBlock Text="ИНСТРУКЦИИ"
-                                       Foreground="{StaticResource MutedBrush}"
+                                       Foreground="{StaticResource CapriMutedBrush}"
                                        FontSize="10"
                                        FontWeight="Bold"/>
 
@@ -266,27 +210,27 @@
                                        Margin="0,8,0,0"/>
 
                             <Border Height="1"
-                                    Background="#303A58"
+                                    Background="#303A56"
                                     Margin="0,16,0,14"/>
 
                             <TextBlock Text="УПРАВЛЕНИЕ"
-                                       Foreground="{StaticResource MutedBrush}"
+                                       Foreground="{StaticResource CapriMutedBrush}"
                                        FontSize="10"
                                        FontWeight="Bold"/>
 
-                            <Border Background="#151A2A"
+                            <Border Background="#141A2B"
                                     CornerRadius="7"
                                     Padding="10"
                                     Margin="0,9,0,0">
                                 <StackPanel>
                                     <TextBlock Text="move(direction)"
-                                               Foreground="{StaticResource AccentBrush}"
+                                               Foreground="{StaticResource CapriAccentBrush}"
                                                FontFamily="Consolas"
                                                FontSize="12"
                                                FontWeight="SemiBold"/>
 
                                     <TextBlock Text="Переместить персонажа на одну клетку."
-                                               Foreground="{StaticResource MutedBrush}"
+                                               Foreground="{StaticResource CapriMutedBrush}"
                                                FontSize="11"
                                                TextWrapping="Wrap"
                                                Margin="0,5,0,0"/>
@@ -294,44 +238,44 @@
                             </Border>
 
                             <TextBlock Text="Доступные направления:"
-                                       Foreground="{StaticResource MutedBrush}"
+                                       Foreground="{StaticResource CapriMutedBrush}"
                                        FontSize="11"
                                        Margin="0,12,0,6"/>
 
                             <WrapPanel>
-                                <Border Background="#293149"
+                                <Border Background="#252D45"
                                         CornerRadius="5"
                                         Padding="7,4"
                                         Margin="0,0,5,5">
                                     <TextBlock Text="up"
-                                               Foreground="{StaticResource MainTextBrush}"
+                                               Foreground="{StaticResource CapriTextBrush}"
                                                FontFamily="Consolas"
                                                FontSize="11"/>
                                 </Border>
-                                <Border Background="#293149"
+                                <Border Background="#252D45"
                                         CornerRadius="5"
                                         Padding="7,4"
                                         Margin="0,0,5,5">
                                     <TextBlock Text="down"
-                                               Foreground="{StaticResource MainTextBrush}"
+                                               Foreground="{StaticResource CapriTextBrush}"
                                                FontFamily="Consolas"
                                                FontSize="11"/>
                                 </Border>
-                                <Border Background="#293149"
+                                <Border Background="#252D45"
                                         CornerRadius="5"
                                         Padding="7,4"
                                         Margin="0,0,5,5">
                                     <TextBlock Text="left"
-                                               Foreground="{StaticResource MainTextBrush}"
+                                               Foreground="{StaticResource CapriTextBrush}"
                                                FontFamily="Consolas"
                                                FontSize="11"/>
                                 </Border>
-                                <Border Background="#293149"
+                                <Border Background="#252D45"
                                         CornerRadius="5"
                                         Padding="7,4"
                                         Margin="0,0,5,5">
                                     <TextBlock Text="right"
-                                               Foreground="{StaticResource MainTextBrush}"
+                                               Foreground="{StaticResource CapriTextBrush}"
                                                FontFamily="Consolas"
                                                FontSize="11"/>
                                 </Border>
@@ -342,7 +286,7 @@
                     <Button x:Name="HintButton"
                             Grid.Row="3"
                             Content="Подсказка"
-                            Style="{StaticResource SecondaryButtonStyle}"
+                            Style="{StaticResource CapriSecondaryButton}"
                             HorizontalAlignment="Stretch"
                             Margin="0,14,0,0"/>
                 </Grid>
@@ -350,7 +294,7 @@
 
             <!-- CENTER: GAME ARENA -->
             <Border Grid.Column="2"
-        Style="{StaticResource PanelStyle}"
+        Style="{StaticResource CapriPanel}"
         Padding="14">
 
                 <Grid>
@@ -370,25 +314,25 @@
 
                         <StackPanel>
                             <TextBlock Text="ИГРОВОЕ ПОЛЕ"
-                           Foreground="{StaticResource MainTextBrush}"
+                           Foreground="{StaticResource CapriTextBrush}"
                            FontSize="15"
                            FontWeight="Bold"/>
 
                             <TextBlock Text="Выполняй программу и наблюдай за персонажем"
-                           Foreground="{StaticResource MutedBrush}"
+                           Foreground="{StaticResource CapriMutedBrush}"
                            FontSize="10"
                            Margin="0,3,0,0"/>
                         </StackPanel>
 
                         <Border Grid.Column="1"
-                    Background="#293149"
+                    Background="#252D45"
                     CornerRadius="5"
                     Padding="8,5"
                     VerticalAlignment="Center">
 
                             <TextBlock x:Name="MapSizeTextBlock"
                            Text="5 × 5"
-                           Foreground="{StaticResource AccentBrush}"
+                           Foreground="{StaticResource CapriAccentBrush}"
                            FontSize="10"
                            FontWeight="Bold"/>
                         </Border>
@@ -396,8 +340,8 @@
 
                     <!-- GAME BOARD -->
                     <Border Grid.Row="1"
-                Background="#111827"
-                BorderBrush="#303A58"
+                Background="#10131F"
+                BorderBrush="#303A56"
                 BorderThickness="1"
                 CornerRadius="9"
                 Padding="10">
@@ -409,8 +353,8 @@
 
                     <!-- OUTPUT CONSOLE -->
                     <Border Grid.Row="2"
-                Background="#111827"
-                BorderBrush="#303A58"
+                Background="#10131F"
+                BorderBrush="#303A56"
                 BorderThickness="1"
                 CornerRadius="9"
                 Padding="10"
@@ -434,12 +378,12 @@
 
                                     <TextBlock Text="&#xE756;"
                                    FontFamily="Segoe MDL2 Assets"
-                                   Foreground="{StaticResource AccentBrush}"
+                                   Foreground="{StaticResource CapriAccentBrush}"
                                    FontSize="13"
                                    Margin="0,0,7,0"/>
 
                                     <TextBlock Text="КОНСОЛЬ"
-                                   Foreground="{StaticResource MainTextBrush}"
+                                   Foreground="{StaticResource CapriTextBrush}"
                                    FontSize="10"
                                    FontWeight="Bold"/>
                                 </StackPanel>
@@ -447,7 +391,7 @@
                                 <Button x:Name="ClearConsoleButton"
                             Grid.Column="1"
                             Content="Очистить"
-                            Style="{StaticResource NavButtonStyle}"
+                            Style="{StaticResource LinkButton}"
                             Padding="5,2"
                             Click="ClearConsoleButton_Click"/>
                             </Grid>
@@ -459,7 +403,7 @@
 
                                 <TextBlock x:Name="OutputTextBlock"
                                Text="Ожидание выполнения программы..."
-                               Foreground="{StaticResource MutedBrush}"
+                               Foreground="{StaticResource CapriMutedBrush}"
                                FontFamily="Consolas"
                                FontSize="11"
                                TextWrapping="NoWrap"/>
@@ -479,11 +423,11 @@
 
                             <Ellipse Width="7"
                          Height="7"
-                         Fill="{StaticResource AccentBrush}"
+                         Fill="{StaticResource CapriAccentBrush}"
                          Margin="0,0,7,0"/>
 
                             <TextBlock Text="Персонаж готов к запуску"
-                           Foreground="{StaticResource MutedBrush}"
+                           Foreground="{StaticResource CapriMutedBrush}"
                            FontSize="10"
                            VerticalAlignment="Center"/>
                         </StackPanel>
@@ -491,7 +435,7 @@
                         <Button Grid.Column="1"
                     x:Name="ResetGameButton"
                     Content="Сбросить поле"
-                    Style="{StaticResource SecondaryButtonStyle}"
+                    Style="{StaticResource CapriSecondaryButton}"
                     Click="ResetGameButton_Click"/>
                     </Grid>
 
@@ -500,7 +444,7 @@
 
             <!-- RIGHT: CODE EDITOR -->
             <Border Grid.Column="4"
-                    Style="{StaticResource PanelStyle}"
+                    Style="{StaticResource CapriPanel}"
                     Padding="14">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -517,38 +461,38 @@
 
                         <StackPanel>
                             <TextBlock Text="ТВОЯ ПРОГРАММА"
-                                       Foreground="{StaticResource MainTextBrush}"
+                                       Foreground="{StaticResource CapriTextBrush}"
                                        FontSize="15"
                                        FontWeight="Bold"/>
                             <TextBlock Text="Напиши код управления персонажем"
-                                       Foreground="{StaticResource MutedBrush}"
+                                       Foreground="{StaticResource CapriMutedBrush}"
                                        FontSize="10"
                                        Margin="0,3,0,0"/>
                         </StackPanel>
 
                         <Border Grid.Column="1"
-                                Background="#293149"
+                                Background="#252D45"
                                 CornerRadius="5"
                                 Padding="8,4"
                                 VerticalAlignment="Center">
                             <TextBlock x:Name="LanguageText"
                                        Text="Python"
-                                       Foreground="{StaticResource AccentBrush}"
+                                       Foreground="{StaticResource CapriAccentBrush}"
                                        FontSize="10"
                                        FontWeight="Bold"/>
                         </Border>
                     </Grid>
 
                     <Border Grid.Row="1"
-                            Background="#111827"
-                            BorderBrush="#303A58"
+                            Background="#10131F"
+                            BorderBrush="#303A56"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="10">
                         <TextBox x:Name="CodeEditor"
                                  Background="Transparent"
                                  Foreground="#D2D9ED"
-                                 CaretBrush="{StaticResource AccentBrush}"
+                                 CaretBrush="{StaticResource CapriAccentBrush}"
                                  SelectionBrush="#46552A"
                                  BorderThickness="0"
                                  FontFamily="Consolas"
@@ -564,19 +508,19 @@
                     <StackPanel Grid.Row="2" Margin="0,12,0,0">
                         <Button x:Name="CheckSolutionButton"
                                 Content="▶  Запустить программу"
-                                Style="{StaticResource PrimaryButtonStyle}"
+                                Style="{StaticResource CapriPrimaryButton}"
                                 HorizontalAlignment="Stretch"
                                 Click="CheckSolutionButton_Click"/>
 
                         <TextBlock x:Name="ResultStatusText"
                                    Text="Ожидание запуска программы."
-                                   Foreground="{StaticResource MutedBrush}"
+                                   Foreground="{StaticResource CapriMutedBrush}"
                                    FontSize="10"
                                    TextWrapping="Wrap"
                                    Margin="2,10,2,0"/>
                         <ScrollViewer MaxHeight="180" Margin="2,10,2,0" VerticalScrollBarVisibility="Auto">
                             <TextBlock x:Name="CapriResponseText"
-                                       Foreground="{StaticResource MainTextBrush}"
+                                       Foreground="{StaticResource CapriTextBrush}"
                                        FontSize="12"
                                        TextWrapping="Wrap"/>
                         </ScrollViewer>
@@ -602,7 +546,7 @@
                     x:Name="NextTaskButton"
                     Content="Следующее задание  →"
                     IsEnabled="False"
-                    Style="{StaticResource SecondaryButtonStyle}"
+                    Style="{StaticResource CapriSecondaryButton}"
                     Click="NextTaskButton_Click"/>
         </Grid>
     </Grid>

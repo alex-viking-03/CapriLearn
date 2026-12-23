@@ -23,6 +23,7 @@ namespace CapriFrontendNew.Pages
             _user = user;
             _apiClient = apiClient;
             _session = session;
+            ModerationButton.Visibility = IsPrivileged ? Visibility.Visible : Visibility.Collapsed;
             Loaded += async (_, _) => await LoadCoursesAsync();
         }
 
@@ -70,7 +71,19 @@ namespace CapriFrontendNew.Pages
         private void Create_Click(object sender, RoutedEventArgs e)
         {
             if (Window.GetWindow(this) is MainCapriWindow window)
+                window.NavigateTo(new AICourseAuthoringPage(_user, _apiClient, _session));
+        }
+
+        private void CreateManual_Click(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(this) is MainCapriWindow window)
                 window.NavigateTo(new CourseEditorPage(_user, _apiClient, _session));
+        }
+
+        private void Moderation_Click(object sender, RoutedEventArgs e)
+        {
+            if (IsPrivileged && Window.GetWindow(this) is MainCapriWindow window)
+                window.NavigateTo(new CourseModerationPage(_user, _apiClient, _session));
         }
 
         private CourseListItem? GetItem(object sender) =>
