@@ -2,6 +2,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi import HTTPException
 from sqlalchemy import create_engine
@@ -18,6 +19,7 @@ from Database import Base
 from Models.User import User
 from Security.PasswordHasher import verify_password
 from Security.TokenService import decode_access_token
+from Services import AuthService
 
 
 class AuthControllerTests(unittest.TestCase):
@@ -101,6 +103,20 @@ class AuthControllerTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as duplicate_username:
             self._register(username="student", email="another@example.test")
         self.assertEqual(duplicate_username.exception.status_code, 409)
+
+    def test_registration_unique_constraint_race_returns_conflict_instead_of_server_error(self):
+        existing = self._register()
+        with (
+            patch.object(AuthService, "get_user_by_email", side_effect=[None, existing]),
+            patch.object(AuthService, "get_user_by_username", return_value=None),
+        ):
+            with self.assertRaises(HTTPException) as context:
+                register(
+                    RegisterDTO(username="another", email=existing.email, password="correct-password"),
+                    self.db,
+                )
+        self.assertEqual(context.exception.status_code, 409)
+        self.assertIn("email", context.exception.detail)
 
 
 if __name__ == "__main__":

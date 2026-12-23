@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from Models.User import User
 from DTOs.ModelDTOs.UserDTO import LogInDTO, RegisterDTO
@@ -36,6 +37,13 @@ def register_user(request: RegisterDTO, db: Session):
         db.add(user)
         db.commit()
         db.refresh(user)
+    except IntegrityError:
+        db.rollback()
+        if get_user_by_email(request.email, db) is not None:
+            return "email_exists"
+        if get_user_by_username(request.username, db) is not None:
+            return "username_exists"
+        raise
     except Exception:
         db.rollback()
         raise
