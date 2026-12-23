@@ -30,3 +30,9 @@ x86/
 
 .DS_Store
 Thumbs.db
+
+# Local Codex configuration and credentials
+.env.codex
+
+# Local review patches
+*.patch
