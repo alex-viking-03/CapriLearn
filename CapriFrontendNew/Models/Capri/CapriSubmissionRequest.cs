@@ -4,9 +4,6 @@ namespace CapriFrontendNew.Models.Capri
 {
     public class CapriSubmissionRequest
     {
-        [JsonPropertyName("user_id")]
-        public int UserId { get; set; }
-
         [JsonPropertyName("task_id")]
         public int TaskId { get; set; }
 

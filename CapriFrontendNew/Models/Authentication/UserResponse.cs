@@ -21,4 +21,13 @@ namespace CapriFrontendNew.Models.Authentication
         [JsonPropertyName("created_at")]
         public DateTime CreatedAt { get; set; }
     }
+
+    public class AuthResponse : UserResponse
+    {
+        [JsonPropertyName("access_token")]
+        public string? AccessToken { get; set; }
+
+        [JsonPropertyName("token_type")]
+        public string? TokenType { get; set; }
+    }
 }

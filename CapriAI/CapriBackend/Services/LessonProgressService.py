@@ -7,6 +7,14 @@ from sqlalchemy.orm import Session
 from Models.LessonProgress import LessonProgress
 
 
+def get_lesson_progress(user_id: int, lesson_id: int, db: Session) -> LessonProgress | None:
+    statement = select(LessonProgress).where(
+        LessonProgress.user_id == user_id,
+        LessonProgress.lesson_id == lesson_id,
+    )
+    return db.scalar(statement)
+
+
 def get_or_create_progress(
     user_id: int,
     lesson_id: int,

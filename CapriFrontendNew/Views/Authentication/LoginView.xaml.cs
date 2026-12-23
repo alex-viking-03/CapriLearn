@@ -8,16 +8,16 @@ namespace CapriFrontendNew.Views.Authentication
 {
     public partial class LoginView : UserControl
     {
-        private readonly ApiClient _apiClient;
+        private readonly AuthenticationService _authenticationService;
         public event EventHandler RegisterRequired;
         public event EventHandler<UserResponse> LoginSucceeded;
         private readonly UserSessionService _userSessionService;
         
-        public LoginView(ApiClient apiClient, UserSessionService userSessionService)
+        public LoginView(AuthenticationService authenticationService, UserSessionService userSessionService)
         {
             InitializeComponent();
 
-            _apiClient = apiClient;
+            _authenticationService = authenticationService;
             _userSessionService = userSessionService;
         }
 
@@ -35,7 +35,7 @@ namespace CapriFrontendNew.Views.Authentication
 
             try
             {
-                var user = await _apiClient.PostAsync<LoginRequest, UserResponse>("api/auth/login", request);
+                var user = await _authenticationService.LoginAsync(request);
 
                 if(user != null)
                 {

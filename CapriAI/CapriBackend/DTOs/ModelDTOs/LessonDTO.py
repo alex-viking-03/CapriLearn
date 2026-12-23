@@ -12,6 +12,8 @@ class LessonDTO(BaseModel):
 
 
 class AddUpdateLessonDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     course_id: int
 
     title: str

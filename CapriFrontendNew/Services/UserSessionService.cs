@@ -1,23 +1,59 @@
 ﻿using CapriFrontendNew.Models.Authentication;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace CapriFrontendNew.Services
 {
     public class UserSessionService
     {
-        public UserResponse? CurrentUser { get; private set; }
-        public bool IsAuthenticated => CurrentUser != null;
+        private readonly object _sync = new();
+        private UserResponse? _currentUser;
+        private string? _accessToken;
 
-        public void SignIn(UserResponse user)
+        public UserResponse? CurrentUser
         {
-            CurrentUser = user;
+            get
+            {
+                lock (_sync)
+                    return _currentUser;
+            }
         }
 
-        public void SignOut(UserResponse user)
+        public string? AccessToken
         {
-            CurrentUser = null;
+            get
+            {
+                lock (_sync)
+                    return _accessToken;
+            }
+        }
+
+        public bool IsAuthenticated => CurrentUser != null && !string.IsNullOrWhiteSpace(AccessToken);
+
+        public void SignIn(AuthResponse response)
+        {
+            if (response == null)
+                throw new ArgumentNullException(nameof(response));
+            if (string.IsNullOrWhiteSpace(response.AccessToken))
+                throw new ArgumentException("Authentication response has no access token.", nameof(response));
+
+            lock (_sync)
+            {
+                _currentUser = response;
+                _accessToken = response.AccessToken;
+            }
+        }
+
+        public bool SignOut()
+        {
+            lock (_sync)
+            {
+                if (_currentUser == null && _accessToken == null)
+                    return false;
+
+                _currentUser = null;
+                _accessToken = null;
+                return true;
+            }
         }
     }
 }

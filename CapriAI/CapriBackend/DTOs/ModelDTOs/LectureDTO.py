@@ -11,6 +11,8 @@ class LectureDTO(BaseModel):
     order: int
 
 class AddUpdateLectureDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     lesson_id: int
     title: str
     explanation: str

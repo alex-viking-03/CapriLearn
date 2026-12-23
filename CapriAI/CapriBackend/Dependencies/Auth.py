@@ -39,6 +39,32 @@ def get_current_user(
     return user
 
 
+def get_optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if credentials is None:
+        return None
+
+    unauthorized = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid access token",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    if credentials.scheme.lower() != "bearer":
+        raise unauthorized
+
+    try:
+        user_id = decode_access_token(credentials.credentials)
+    except InvalidTokenError as ex:
+        raise unauthorized from ex
+
+    user = db.get(User, user_id)
+    if user is None or not user.is_active:
+        raise unauthorized
+    return user
+
+
 def require_roles(*allowed_roles: UserRole) -> Callable:
     if not allowed_roles:
         raise ValueError("At least one role must be specified")

@@ -144,10 +144,11 @@
                         Foreground="{StaticResource AccentBrush}"
                         Background="#252D45"/>
 
-                <Button x:Name="CampaignsButton"
-                        Content="Кампании"
+                <Button x:Name="MyCoursesButton"
+                        Content="Мои курсы"
                         Style="{StaticResource NavButton}"
-                        Margin="8,0,0,0"/>
+                        Margin="8,0,0,0"
+                        Click="MyCoursesButton_Click"/>
 
                 <Button x:Name="ProgressButton"
                         Content="Мой прогресс"

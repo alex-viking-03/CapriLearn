@@ -1,8 +1,9 @@
-from dataclasses import dataclass
-from DTOs.CodeDTOs.CodeSubmissionResponseDTO import CodeSubmissionResponseDTO
-from DTOs.CodeDTOs.CodeExecutionContext import CodeExecutionContext
+from pydantic import BaseModel
 
-@dataclass
-class CodeExecutionResult:
-    response: CodeSubmissionResponseDTO
-    context: CodeExecutionContext
+
+class CodeExecutionResult(BaseModel):
+    stdout: str = ""
+    stderr: str = ""
+    exit_code: int | None = None
+    timed_out: bool = False
+    error_message: str | None = None

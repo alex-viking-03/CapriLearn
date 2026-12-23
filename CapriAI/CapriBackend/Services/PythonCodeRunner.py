@@ -58,20 +58,37 @@ def run_python_code(
                 encoding="utf-8",
                 timeout=timeout_seconds)
 
-            print(result)
+            stderr = result.stderr
+            error = stderr if result.returncode != 0 else None
+            docker_error_text = stderr.lower()
+            if any(marker in docker_error_text for marker in (
+                "failed to connect to the docker api",
+                "cannot connect to the docker daemon",
+                "error during connect",
+                "is the docker daemon running",
+            )):
+                return PythonExecutionResult(
+                    stdout="",
+                    stderr="",
+                    exit_code=None,
+                    error="Code execution environment is unavailable",
+                )
 
             return PythonExecutionResult(
                 stdout=result.stdout.rstrip("\n"),
-                stderr=result.stderr,
+                stderr=stderr,
                 exit_code=result.returncode,
-                error=result.stderr if result.returncode != 0 else None)
+                error=error)
 
         except subprocess.TimeoutExpired:
-            subprocess.run(
-                ["docker", "rm", "-f", container_name],
-                capture_output=True,
-                text=True,
-                timeout=5)
+            try:
+                subprocess.run(
+                    ["docker", "rm", "-f", container_name],
+                    capture_output=True,
+                    text=True,
+                    timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
 
             return PythonExecutionResult(
                 stdout="",
@@ -85,4 +102,11 @@ def run_python_code(
                 stdout="",
                 stderr="",
                 exit_code=None,
-                error="Docker CLI was not found")
+                error="Code execution environment is unavailable")
+
+        except OSError:
+            return PythonExecutionResult(
+                stdout="",
+                stderr="",
+                exit_code=None,
+                error="Code execution environment is unavailable")

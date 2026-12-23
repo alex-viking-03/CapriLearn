@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from Models.Lesson import Lesson
 from Models.LessonTask import LessonTask
+from Models.AIConversation import AIConversation
 
 from DTOs.ModelDTOs.TaskDTO import AddUpdateTaskDTO
 
@@ -18,20 +19,7 @@ def get_lesson_tasks(db: Session, lesson_id: int):
 
 
 def get_task(db: Session, task_id: int):
-    task = db.get(LessonTask, task_id)
-
-    if task is None:
-        return None
-
-    print(f"""
-    {task.description}
-    {task.title}
-    {task.starter_code}
-    {task.instructions}
-    {task.order}
-    """)
-
-    return task
+    return db.get(LessonTask, task_id)
 
 
 def add_task(
@@ -89,10 +77,24 @@ def update_task(db: Session, task_id: int, request: AddUpdateTaskDTO):
 
 
 def delete_task(db: Session, task_id: int):
-    task = db.get(LessonTask, task_id)
+    task = db.scalar(
+        select(LessonTask)
+        .where(LessonTask.id == task_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
 
     if task is None:
         return None
+
+    has_ai_history = db.scalar(
+        select(AIConversation.id)
+        .where(AIConversation.task_id == task.id)
+        .limit(1)
+        .with_for_update()
+    ) is not None
+    if has_ai_history:
+        return "has_learning_history"
 
     try:
         db.delete(task)

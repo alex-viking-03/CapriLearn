@@ -20,13 +20,14 @@ namespace CapriFrontendNew.Views.Authentication
     {
         public readonly AuthenticationService _authService;
         public event EventHandler LoginRequired;
+        public event EventHandler<UserResponse>? RegistrationSucceeded;
+        private readonly UserSessionService _userSessionService;
 
-        public RegisterView()
+        public RegisterView(AuthenticationService authService, UserSessionService userSessionService)
         {
             InitializeComponent();
-
-            var apiClient = new ApiClient();
-            _authService = new AuthenticationService(apiClient);
+            _authService = authService;
+            _userSessionService = userSessionService;
         }
 
         private async void RegisterButton_Click(object sender, RoutedEventArgs e)
@@ -44,7 +45,9 @@ namespace CapriFrontendNew.Views.Authentication
 
                 if(user != null)
                 {
+                    _userSessionService.SignIn(user);
                     MessageBox.Show($"Аккаунт создан! Добро пожаловать {user.Username}");
+                    RegistrationSucceeded?.Invoke(this, user);
                 }
             }
             catch(HttpRequestException ex)

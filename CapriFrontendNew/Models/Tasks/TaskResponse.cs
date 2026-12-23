@@ -17,7 +17,7 @@ namespace CapriFrontendNew.Models.Tasks
         public string Description { get; set; } = string.Empty;
 
         [JsonPropertyName("instructions")]
-        public string Instraсtions {  get; set; } = string.Empty;
+        public string Instructions {  get; set; } = string.Empty;
 
         [JsonPropertyName("starter_code")]
         public string StarterCode {  get; set; } = string.Empty;

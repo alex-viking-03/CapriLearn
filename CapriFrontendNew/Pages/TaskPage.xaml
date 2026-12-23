@@ -607,12 +607,4 @@
         </Grid>
     </Grid>
 
-    <!-- Сохраняем старые поля для совместимости с существующим code-behind,
-         если он ещё обращается к примерам. -->
-    <Page.Tag>
-        <StackPanel Visibility="Collapsed">
-            <TextBlock x:Name="ExampleInputText"/>
-            <TextBlock x:Name="ExampleOutputText"/>
-        </StackPanel>
-    </Page.Tag>
 </Page>

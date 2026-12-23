@@ -5,7 +5,6 @@ using CapriFrontendNew.Models.GameEngine;
 using CapriFrontendNew.Models.Lesson;
 using CapriFrontendNew.Models.Tasks;
 using CapriFrontendNew.Services;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -15,16 +14,22 @@ namespace CapriFrontendNew.Pages
     {
         private readonly UserResponse _user;
         private readonly List<TaskResponse> _tasks;
-        public List<TaskCaseResponse> TestCases { get; set; } = new List<TaskCaseResponse>();
         private int _currentTaskIndex = 0;
         private readonly CourseProgressResponse _course;
-        private readonly ApiClient _apiClient = new ApiClient();
+        private readonly ApiClient _apiClient;
+        private readonly UserSessionService _userSessionService;
         private bool _isCorrect = false;
         private readonly int _lessonId;
         private readonly PythonBridgeService _pythonBridgeService = new();
         private GameLevelResponse? _currentLevel;
 
-        public TaskPage(UserResponse user, List<TaskResponse> tasks, CourseProgressResponse course, int lessonId)
+        public TaskPage(
+            UserResponse user,
+            List<TaskResponse> tasks,
+            CourseProgressResponse course,
+            int lessonId,
+            ApiClient apiClient,
+            UserSessionService userSessionService)
         {
             InitializeComponent();
 
@@ -32,6 +37,8 @@ namespace CapriFrontendNew.Pages
             _tasks = tasks;
             _lessonId = lessonId;
             _course = course;
+            _apiClient = apiClient;
+            _userSessionService = userSessionService;
             
             Loaded += TaskPage_Loaded;
         }
@@ -49,7 +56,14 @@ namespace CapriFrontendNew.Pages
                 UserInitialsText.Text = "U";
             }
 
-            await LoadCurrentTaskAsync();
+            try
+            {
+                await LoadCurrentTaskAsync();
+            }
+            catch (SessionExpiredException)
+            {
+                // ApiClient has already cleared the session and queued navigation to Login.
+            }
         }
 
         private async Task LoadCurrentTaskAsync()
@@ -59,7 +73,7 @@ namespace CapriFrontendNew.Pages
             var task = _tasks[_currentTaskIndex];
 
             TaskDescriptionText.Text = task.Description;
-            TaskInstructionText.Text = task.Instraсtions;
+            TaskInstructionText.Text = task.Instructions;
             CodeEditor.Text = task.StarterCode;
 
             LessonDirective.Text =
@@ -68,8 +82,6 @@ namespace CapriFrontendNew.Pages
             LessonTitle.Text = task.Title;
             CourseName.Text = _course.Title;
             LanguageText.Text = _course.Language;
-
-            await FillTaskFields();
 
             _currentLevel = await _apiClient.GetAsync<GameLevelResponse>(
                 $"/api/game-levels/task/{task.Id}"
@@ -85,36 +97,6 @@ namespace CapriFrontendNew.Pages
             GameBoard.LoadLevel(_currentLevel);
         }
 
-        private async Task GetTestCases()
-        {
-            var testCases = await _apiClient.GetAsync<List<TaskCaseResponse>>($"/api/tasks/{_tasks[_currentTaskIndex].Id}/test-cases");
-            TestCases.Clear();
-
-            foreach(var testCase in testCases.Where(x => !x.IsHidden).OrderBy(x => x.Id))
-            {
-                TestCases.Add(testCase);
-            }
-        }
-
-        private async Task FillTaskFields()
-        {
-            await GetTestCases();
-
-            var testCase = TestCases.FirstOrDefault();
-
-            ExampleInputText.Text = testCase == null ||
-                                    testCase.InputData.ValueKind == JsonValueKind.Null ||
-                                    testCase.InputData.ValueKind == JsonValueKind.Undefined ||
-                                    (testCase.InputData.ValueKind == JsonValueKind.Object &&
-                                     !testCase.InputData.EnumerateObject().Any())
-            ? "Входные данные отсутствуют"
-            : testCase.InputData.GetRawText();
-
-            ExampleOutputText.Text = testCase?.ExpectedResult.TryGetProperty("output", out var output) == true
-                                    ? output.GetString() ?? "Выходные данные отсутствуют"
-                                    : "Выходные данные отсутствуют";
-        }
-
         private void MainButton_Click(object sender, RoutedEventArgs e)
         {
             if(sender is not Button)
@@ -124,7 +106,7 @@ namespace CapriFrontendNew.Pages
 
             if(Window.GetWindow(this) is MainCapriWindow window)
             {
-                window.NavigateTo(new MainHubPage(_user));
+                window.NavigateTo(new MainHubPage(_user, _apiClient, _userSessionService));
             }
         }
 
@@ -137,7 +119,7 @@ namespace CapriFrontendNew.Pages
 
             if (Window.GetWindow(this) is MainCapriWindow window)
             {
-                window.NavigateTo(new CoursePage(_user, _course));
+                window.NavigateTo(new CoursePage(_user, _course, _apiClient, _userSessionService));
             }
         }
 
@@ -176,7 +158,6 @@ namespace CapriFrontendNew.Pages
                 {
                     var request = new CapriSubmissionRequest
                     {
-                        UserId = _user.Id,
                         TaskId = _tasks[_currentTaskIndex].Id,
                         Content = code,
                         GameResult = new CapriGameResult
@@ -192,6 +173,10 @@ namespace CapriFrontendNew.Pages
 
                     verdict = review?.Verdict;
                     CapriResponseText.Text = review?.Response ?? string.Empty;
+                }
+                catch (SessionExpiredException)
+                {
+                    return;
                 }
                 catch (Exception)
                 {
@@ -211,6 +196,10 @@ namespace CapriFrontendNew.Pages
                     : verdict == "Pass" ? "Задание выполнено!"
                     : needsLevel ? "Уровень пройден. Проверить код не удалось."
                     : "Проверить код не удалось, попробуй ещё раз.";
+            }
+            catch (SessionExpiredException)
+            {
+                // ApiClient has already cleared the session and queued navigation to Login.
             }
             catch (InvalidOperationException ex)
             {
@@ -239,7 +228,7 @@ namespace CapriFrontendNew.Pages
                 try
                 {
                     var result = await _apiClient.PostAsync<LessonProgressResponse>(
-                        $"/api/lesson-progress/{_user.Id}/{_lessonId}/complete");
+                        $"/api/lesson-progress/{_lessonId}/complete");
 
                     if (result == null || !result.IsCompleted)
                     {
@@ -252,9 +241,15 @@ namespace CapriFrontendNew.Pages
                             _user,
                             _course,
                             _lessonId,
-                            () => window.NavigateTo(new CoursePage(_user, _course))
+                            () => window.NavigateTo(new CoursePage(_user, _course, _apiClient, _userSessionService)),
+                            _apiClient,
+                            _userSessionService
                         ));
                     }
+                }
+                catch (SessionExpiredException)
+                {
+                    // ApiClient has already cleared the session and queued navigation to Login.
                 }
                 catch (Exception ex)
                 {
@@ -276,7 +271,14 @@ namespace CapriFrontendNew.Pages
             _isCorrect = false;
             NextTaskButton.IsEnabled = false;
 
-            await LoadCurrentTaskAsync();
+            try
+            {
+                await LoadCurrentTaskAsync();
+            }
+            catch (SessionExpiredException)
+            {
+                // ApiClient has already cleared the session and queued navigation to Login.
+            }
 
             ResultStatusText.Text = string.Empty;
 

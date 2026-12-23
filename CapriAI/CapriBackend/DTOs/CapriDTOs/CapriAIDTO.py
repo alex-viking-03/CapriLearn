@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class CapriAIRequestDTO(BaseModel):
-    user_id: int = Field(gt = 0)
+    model_config = ConfigDict(extra="forbid")
+
     task_id: int = Field(gt = 0)
     code: str = Field(min_length=1, max_length=20000)
     task_condition: str | None = None

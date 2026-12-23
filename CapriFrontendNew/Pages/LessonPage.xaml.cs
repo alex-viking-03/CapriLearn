@@ -17,17 +17,25 @@ namespace CapriFrontendNew.Pages
         private readonly LessonWithProgressResponse _lesson;
         private readonly UserResponse _user;
         private readonly CourseProgressResponse _course;
-        private readonly ApiClient _apiClient = new ApiClient();
+        private readonly ApiClient _apiClient;
+        private readonly UserSessionService _userSessionService;
         public ObservableCollection<LectureResponse> Lectures { get; } = new();
 
         public List<TaskResponse> Tasks {  get; } = new();
 
-        public LessonPage(LessonWithProgressResponse lesson, UserResponse user, CourseProgressResponse course)
+        public LessonPage(
+            LessonWithProgressResponse lesson,
+            UserResponse user,
+            CourseProgressResponse course,
+            ApiClient apiClient,
+            UserSessionService userSessionService)
         {
             InitializeComponent();
             _lesson = lesson;
             _user = user;
             _course = course;
+            _apiClient = apiClient;
+            _userSessionService = userSessionService;
 
             Loaded += LessonPage_Loaded;
         }
@@ -44,20 +52,27 @@ namespace CapriFrontendNew.Pages
             LessonTitle.Text = _lesson.Title;
             CourseName.Text = _course.Title;
 
-            await GetTasks();
-
-            var lectures = await _apiClient.GetAsync<List<LectureResponse>>($"/api/lecture/{_lesson.Id}/lesson_lecture");
-            
-            if(lectures == null)
+            try
             {
-                MessageBox.Show("There is no lectures",
-                    "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
-                return;
-            }
+                await GetTasks();
 
-            SetLectures(lectures);
+                var lectures = await _apiClient.GetAsync<List<LectureResponse>>($"/api/lecture/{_lesson.Id}/lesson_lecture");
+
+                if(lectures == null)
+                {
+                    MessageBox.Show("There is no lectures",
+                        "Error",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
+                    return;
+                }
+
+                SetLectures(lectures);
+            }
+            catch (SessionExpiredException)
+            {
+                // ApiClient has already cleared the session and queued navigation to Login.
+            }
         }
 
         public void SetLectures(IEnumerable<LectureResponse> lectures)
@@ -73,7 +88,7 @@ namespace CapriFrontendNew.Pages
         {
             if (Window.GetWindow(this) is MainCapriWindow window)
             {
-                window.NavigateTo(new MainHubPage(_user));
+                window.NavigateTo(new MainHubPage(_user, _apiClient, _userSessionService));
             }
         }
 
@@ -121,7 +136,7 @@ namespace CapriFrontendNew.Pages
 
             if(Window.GetWindow(this) is MainCapriWindow window)
             {
-                window.NavigateTo(new TaskPage(_user, Tasks, _course, _lesson.Id));
+                window.NavigateTo(new TaskPage(_user, Tasks, _course, _lesson.Id, _apiClient, _userSessionService));
             }
         }
 

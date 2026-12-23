@@ -12,6 +12,8 @@ class TaskDTO(BaseModel):
     order: int
 
 class AddUpdateTaskDTO(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     lesson_id: int
     
     title: str

@@ -13,6 +13,9 @@ from DTOs.CapriDTOs.CapriSubmissionDTO import CapriSubmissionDTO
 from sqlalchemy.orm import Session
 
 from Database import get_db
+from Dependencies.Auth import get_current_user, require_roles
+from Enums.UserRole import UserRole
+from Models.User import User
 router = APIRouter(
     prefix="/api/capri",
     tags=["Capri"])
@@ -27,9 +30,10 @@ async def health():
 
 @router.post("/submit", response_model=CapriMessageResponseDTO)
 def check_code_with_capri(request: CapriSubmissionDTO,
+              current_user: User = Depends(get_current_user),
               db: Session = Depends(get_db)):
     try:
-        result = process_capri_message(request, db)
+        result = process_capri_message(request, db, current_user)
     
     except TaskNotFoundException:
         raise HTTPException(
@@ -58,9 +62,10 @@ def check_code_with_capri(request: CapriSubmissionDTO,
 
 @router.post("/message", response_model=CapriMessageResponseDTO)
 def ask_capri(request: CapriMessageRequestDTO,
+              current_user: User = Depends(get_current_user),
               db: Session = Depends(get_db)):
     try:
-        result = process_capri_message(request, db)
+        result = process_capri_message(request, db, current_user)
     
     except UserNotFoundException:
         raise HTTPException(
@@ -83,7 +88,7 @@ def ask_capri(request: CapriMessageRequestDTO,
     return result
 
 @router.get("/state")
-async def get_capri_state():
+async def get_capri_state(_: User = Depends(get_current_user)):
     return {
         "is_visible": capri_settings.is_visible,
         "animations_enabled": capri_settings.animations_enabled,
@@ -91,7 +96,10 @@ async def get_capri_state():
         }
 
 @router.patch("/settings")
-async def update_capri_settings(settings: CapriSettings):
+async def update_capri_settings(
+    settings: CapriSettings,
+    _: User = Depends(require_roles(UserRole.ADMIN)),
+):
     global capri_settings
 
     capri_settings = settings

@@ -7,6 +7,8 @@ from Models.Course import Course
 from Models.Lesson import Lesson
 from Models.User import User
 from Models.LessonProgress import LessonProgress
+from Models.AIConversation import AIConversation
+from Models.LessonTask import LessonTask
 
 from DTOs.ModelDTOs.LessonDTO import AddUpdateLessonDTO
 
@@ -32,13 +34,9 @@ def get_lesson_by_id(db: Session, lesson_id: int):
 
 def add_lesson(
     db: Session,
-    request: AddUpdateLessonDTO
+    request: AddUpdateLessonDTO,
+    course: Course,
 ):
-    course = db.get(Course, request.course_id)
-
-    if course is None:
-        return None
-
     lesson = Lesson(
         course_id=course.id,
         title=request.title,
@@ -59,19 +57,10 @@ def add_lesson(
 
 def update_lesson(
     db: Session,
-    lesson_id: int,
-    request: AddUpdateLessonDTO
+    lesson: Lesson,
+    request: AddUpdateLessonDTO,
+    course: Course,
 ):
-    lesson = db.get(Lesson, lesson_id)
-
-    if lesson is None:
-        return None
-
-    course = db.get(Course, request.course_id)
-
-    if course is None:
-        return None
-
     lesson.course_id = course.id
     lesson.title = request.title
     lesson.description = request.description
@@ -87,11 +76,35 @@ def update_lesson(
     return lesson
 
 
-def delete_lesson(db: Session, lesson_id: int):
-    lesson = db.get(Lesson, lesson_id)
-
+def delete_lesson(db: Session, lesson: Lesson):
+    lesson = db.scalar(
+        select(Lesson)
+        .where(Lesson.id == lesson.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
     if lesson is None:
         return None
+    db.scalars(
+        select(LessonTask.id)
+        .where(LessonTask.lesson_id == lesson.id)
+        .with_for_update()
+    ).all()
+    has_progress = db.scalar(
+        select(LessonProgress.id)
+        .where(LessonProgress.lesson_id == lesson.id)
+        .limit(1)
+        .with_for_update()
+    ) is not None
+    has_ai_history = db.scalar(
+        select(AIConversation.id)
+        .join(LessonTask, AIConversation.task_id == LessonTask.id)
+        .where(LessonTask.lesson_id == lesson.id)
+        .limit(1)
+        .with_for_update()
+    ) is not None
+    if has_progress or has_ai_history:
+        return "has_learning_history"
 
     try:
         db.delete(lesson)

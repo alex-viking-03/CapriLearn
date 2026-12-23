@@ -16,13 +16,16 @@ namespace CapriFrontendNew.Pages
         private readonly int _lessonId;
         private readonly Action _onNextLesson;
 
-        private readonly ApiClient _apiClient = new ApiClient();
+        private readonly ApiClient _apiClient;
+        private readonly UserSessionService _userSessionService;
 
         public LessonCompletePage(
             UserResponse user,
             CourseProgressResponse course,
             int lessonId,
-            Action onNextLesson)
+            Action onNextLesson,
+            ApiClient apiClient,
+            UserSessionService userSessionService)
         {
             InitializeComponent();
 
@@ -30,6 +33,8 @@ namespace CapriFrontendNew.Pages
             _course = course;
             _lessonId = lessonId;
             _onNextLesson = onNextLesson;
+            _apiClient = apiClient;
+            _userSessionService = userSessionService;
 
             LessonTitleText.Text = $"Урок завершён: {_course.Title}";
         }
@@ -43,7 +48,7 @@ namespace CapriFrontendNew.Pages
         {
             if (Window.GetWindow(this) is MainCapriWindow window)
             {
-                window.NavigateTo(new MainHubPage(_user));
+                window.NavigateTo(new MainHubPage(_user, _apiClient, _userSessionService));
             }
         }
     }

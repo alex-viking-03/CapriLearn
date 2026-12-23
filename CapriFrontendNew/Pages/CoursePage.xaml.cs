@@ -13,14 +13,21 @@ namespace CapriFrontendNew.Pages
         private readonly UserResponse _user;
         private CourseProgressResponse _course;
         private LessonWithProgressResponse? _nextLesson;
-        private readonly ApiClient _apiClient = new ApiClient();
+        private readonly ApiClient _apiClient;
+        private readonly UserSessionService _userSessionService;
 
-        public CoursePage(UserResponse user, CourseProgressResponse course)
+        public CoursePage(
+            UserResponse user,
+            CourseProgressResponse course,
+            ApiClient apiClient,
+            UserSessionService userSessionService)
         {
             InitializeComponent();
 
             _user = user;
             _course = course;
+            _apiClient = apiClient;
+            _userSessionService = userSessionService;
 
             UsernameText.Text = _user.Username;
 
@@ -40,7 +47,7 @@ namespace CapriFrontendNew.Pages
             try
             {
                 var courses = await _apiClient.GetAsync<List<CourseProgressResponse>>(
-                    $"/api/courses/user/{_user.Id}/progress"
+                    "/api/courses/me/progress"
                 );
 
                 var updatedCourse = courses?.FirstOrDefault(
@@ -62,6 +69,10 @@ namespace CapriFrontendNew.Pages
 
                 CourseProgressBar.Value = _course.Percentage;
                 CourseLevelText.Text = $"Уровень сложности: {_course.Difficulty}";
+            }
+            catch (SessionExpiredException)
+            {
+                // ApiClient has already cleared the session and queued navigation to Login.
             }
             catch (Exception ex)
             {
@@ -114,7 +125,7 @@ namespace CapriFrontendNew.Pages
 
             if(Window.GetWindow(this) is MainCapriWindow window)
             {
-                window.NavigateTo(new LessonPage(_nextLesson, _user, _course));
+                window.NavigateTo(new LessonPage(_nextLesson, _user, _course, _apiClient, _userSessionService));
             }
         }
 
@@ -122,7 +133,7 @@ namespace CapriFrontendNew.Pages
         {
             if (Window.GetWindow(this) is MainCapriWindow mainCapriWindow)
             {
-                mainCapriWindow.NavigateTo(new MainHubPage(_user));
+                mainCapriWindow.NavigateTo(new MainHubPage(_user, _apiClient, _userSessionService));
             }
         }
     }

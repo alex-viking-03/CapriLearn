@@ -9,12 +9,15 @@ namespace CapriFrontendNew.Pages
 {
     public partial class MainHubPage : Page
     {
-        private readonly ApiClient _apiClient = new ApiClient();
+        private readonly ApiClient _apiClient;
+        private readonly UserSessionService _userSessionService;
         private readonly UserResponse _user;
-        public MainHubPage(UserResponse user)
+        public MainHubPage(UserResponse user, ApiClient apiClient, UserSessionService userSessionService)
         {
             InitializeComponent();
             _user = user;
+            _apiClient = apiClient;
+            _userSessionService = userSessionService;
 
             UsernameText.Text = user.Username;
 
@@ -30,7 +33,7 @@ namespace CapriFrontendNew.Pages
         {
             try
             {
-                var courses = await _apiClient.GetAsync<List<CourseProgressResponse>>($"/api/courses/user/{_user.Id}/progress");
+                var courses = await _apiClient.GetAsync<List<CourseProgressResponse>>("/api/courses/me/progress");
 
                 foreach (var course in courses)
                 {
@@ -46,6 +49,10 @@ namespace CapriFrontendNew.Pages
                 }
 
                 CoursesItemControl.ItemsSource = courses;
+            }
+            catch (SessionExpiredException)
+            {
+                // ApiClient has already cleared the session and queued navigation to Login.
             }
             catch(Exception ex)
             {
@@ -71,12 +78,19 @@ namespace CapriFrontendNew.Pages
 
             if(Window.GetWindow(this) is MainCapriWindow mainWindow)
             {
-                mainWindow.NavigateTo(new CoursePage(_user, course));
+                mainWindow.NavigateTo(new CoursePage(_user, course, _apiClient, _userSessionService));
             }
+        }
+
+        private void MyCoursesButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (Window.GetWindow(this) is MainCapriWindow mainWindow)
+                mainWindow.NavigateTo(new MyCoursesPage(_user, _apiClient, _userSessionService));
         }
 
         private void ExitButton_Click(object sender, RoutedEventArgs e)
         {
+            _userSessionService.SignOut();
             Application.Current.Shutdown();
         }
     }
