@@ -1,8 +1,8 @@
-from pydantic import ConfigDict, BaseModel
+from pydantic import ConfigDict, BaseModel, field_validator
 from datetime import datetime
 from pydantic import Field
 
-from Enums.UserRole import UserRole
+from Enums.UserRole import UserRole, parse_user_role
 
 class RegisterDTO(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -35,6 +35,11 @@ class ChangeUserRoleDTO(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     role: UserRole
+
+    @field_validator("role", mode="before")
+    @classmethod
+    def normalize_role(cls, value: object) -> UserRole:
+        return parse_user_role(value)
 
 
 class AdminBootstrapDTO(RegisterDTO):

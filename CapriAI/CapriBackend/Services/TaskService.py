@@ -37,7 +37,8 @@ def add_task(
         description=request.description,
         instructions=request.instructions,
         starter_code=request.starter_code,
-        order=request.order
+        order=request.order,
+        game_level_is_required=request.game_level_is_required,
     )
     try:
         db.add(task)
@@ -65,6 +66,7 @@ def update_task(db: Session, task_id: int, request: AddUpdateTaskDTO):
     task.instructions = request.instructions
     task.starter_code = request.starter_code
     task.order = request.order
+    task.game_level_is_required = request.game_level_is_required
 
     try:
         db.commit()

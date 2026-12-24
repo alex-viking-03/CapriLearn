@@ -28,6 +28,9 @@ namespace CapriFrontendNew.Models.Course
         [JsonPropertyName("percentage")]
         public float Percentage { get; set; }
 
+        [JsonPropertyName("has_progress")]
+        public bool HasProgress { get; set; }
+
         [JsonPropertyName("lessons")]
         public List<LessonWithProgressResponse> Lessons { get; set; } = new();
 

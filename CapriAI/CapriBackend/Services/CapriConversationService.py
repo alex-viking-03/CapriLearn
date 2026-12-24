@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 from DTOs.CapriDTOs.CapriMessageDTO import CapriMessageRequestDTO, CapriMessageResponseDTO
 from DTOs.CapriDTOs.CapriSubmissionDTO import CapriSubmissionDTO
 from DTOs.CapriDTOs.CapriTaskContextDTO import CapriTaskContextDTO
-from DTOs.CodeDTOs.CodeExecutionResult import CodeExecutionResult
 from DTOs.GameDTOs.GameResultDTO import GameResultDTO
 from Enums.AIRoles import AIRoles
 from Exceptions.ConversationNotFoundException import ConversationNotFoundException
@@ -104,10 +103,7 @@ def process_capri_message(
             code_review = review_student_code(
                 code=request.content,
                 task_context=task_context,
-                execution_result=CodeExecutionResult(
-                    stdout=game_result.output,
-                    exit_code=None,
-                ),
+                execution_result=request.execution_result,
                 game_result=game_result,
                 game_completion_required=game_completion_required,
             )

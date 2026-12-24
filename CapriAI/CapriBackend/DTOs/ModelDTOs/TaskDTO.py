@@ -10,6 +10,7 @@ class TaskDTO(BaseModel):
     instructions: str
     starter_code: str
     order: int
+    game_level_is_required: bool
 
 class AddUpdateTaskDTO(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -21,3 +22,5 @@ class AddUpdateTaskDTO(BaseModel):
     instructions: str
     starter_code: str
     order: int
+
+    game_level_is_required: bool

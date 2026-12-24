@@ -201,7 +201,8 @@ def get_course_lessons_with_progress(
     if not lessons:
         return {
             "lessons": [],
-            "next_lesson_id": None
+            "next_lesson_id": None,
+            "has_progress": False,
         }
 
     statement = select(LessonProgress).where(
@@ -242,5 +243,6 @@ def get_course_lessons_with_progress(
 
     return {
         "lessons": result,
-        "next_lesson_id": next_lesson_id
+        "next_lesson_id": next_lesson_id,
+        "has_progress": bool(progress_records),
     }

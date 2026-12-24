@@ -77,6 +77,7 @@ class GeneratedTaskDTO(BaseModel):
     order: int = Field(ge=1)
     game_level: GeneratedGameLevelDTO | None = None
 
+    game_level_is_required: bool
 
 class GeneratedLessonDTO(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
@@ -103,7 +104,7 @@ class GeneratedCourseDTO(BaseModel):
     title: str = Field(min_length=1, max_length=150)
     description: str = Field(min_length=1, max_length=20000)
     language: ProgrammingLanguages
-    difficulty: int = Field(ge=1)
+    difficulty: int = Field(ge=1, le=5)
     lessons: list[GeneratedLessonDTO] = Field(min_length=1, max_length=30)
 
     @field_validator("language", mode="before")

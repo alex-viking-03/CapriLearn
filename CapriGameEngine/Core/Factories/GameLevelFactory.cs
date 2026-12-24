@@ -18,6 +18,10 @@ namespace CapriGameEngine.Core.Factories
 
             GameEntity? player = null;
             int generatedId = 1;
+            var usedIds = configutarion.Entities
+                .Where(entity => entity.Id.HasValue && entity.Id.Value > 0)
+                .Select(entity => entity.Id!.Value)
+                .ToHashSet();
 
             foreach(var entityConfig in configutarion.Entities)
             {
@@ -33,7 +37,10 @@ namespace CapriGameEngine.Core.Factories
                 }
                 else
                 {
+                    while (usedIds.Contains(generatedId))
+                        generatedId++;
                     id = generatedId++;
+                    usedIds.Add(id);
                 }
 
                 var entity = new GameEntity(

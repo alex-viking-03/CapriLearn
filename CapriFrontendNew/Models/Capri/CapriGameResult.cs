@@ -12,5 +12,11 @@ namespace CapriFrontendNew.Models.Capri
 
         [JsonPropertyName("output")]
         public string Output { get; set; } = string.Empty;
+
+        [JsonPropertyName("stderr")]
+        public string Stderr { get; set; } = string.Empty;
+
+        [JsonPropertyName("error_message")]
+        public string? ErrorMessage { get; set; }
     }
 }

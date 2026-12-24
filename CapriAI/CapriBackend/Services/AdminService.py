@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from Database import engine
 from DTOs.ModelDTOs.UserDTO import RegisterDTO
-from Enums.UserRole import UserRole
+from Enums.UserRole import UserRole, parse_user_role
 from Models.User import User
 from Security.PasswordHasher import hash_password
 from Services.AuthService import get_user_by_email, get_user_by_username
@@ -44,6 +44,10 @@ def _release_admin_lock(connection) -> None:
 
 def admin_exists(db: Session):
     return db.scalar(select(User).where(User.role == UserRole.ADMIN))
+
+
+def list_users(db: Session):
+    return db.scalars(select(User).order_by(User.id)).all()
 
 
 def get_admin_by_id(admin_id: int, db: Session):
@@ -92,8 +96,10 @@ def create_first_admin(
         _release_admin_lock(lock_connection)
 
 
-def change_user_role(user_id: int, role: UserRole, admin_id: int, db: Session):
-    if not isinstance(role, UserRole):
+def change_user_role(user_id: int, role: UserRole | str, admin_id: int, db: Session):
+    try:
+        role = parse_user_role(role)
+    except ValueError:
         return "invalid_role"
     lock_connection = _acquire_admin_lock(db)
     if db.bind is not None and db.bind.dialect.name == "mysql" and lock_connection is None:

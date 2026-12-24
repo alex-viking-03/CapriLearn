@@ -61,6 +61,7 @@ public sealed class GeneratedTask
     [JsonPropertyName("starter_code")] public string StarterCode { get; set; } = string.Empty;
     [JsonPropertyName("order")] public int Order { get; set; }
     [JsonPropertyName("game_level")] public GeneratedGameLevel? GameLevel { get; set; }
+    [JsonPropertyName("game_level_is_required")] public bool GameLevelIsRequired { get; set; }
 }
 
 public sealed class GeneratedGameLevel

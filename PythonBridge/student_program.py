@@ -1,12 +1,13 @@
 
 import json
 import io
+import os
 from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 
 BASE_DIR = Path(__file__).resolve().parent
-STUDENT_CODE = BASE_DIR / "student_code.py"
+STUDENT_CODE = Path(os.environ.get("CAPRI_STUDENT_CODE_PATH", BASE_DIR / "student_code.py"))
 
 commands = []
 

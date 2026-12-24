@@ -345,20 +345,17 @@
                 BorderThickness="1"
                 CornerRadius="9"
                 Padding="10">
-
-                        <Viewbox Stretch="Uniform">
-                            <game:GameBoard x:Name="GameBoard"/>
-                        </Viewbox>
+                        <game:GameBoard x:Name="GameBoard"/>
                     </Border>
 
                     <!-- OUTPUT CONSOLE -->
                     <Border Grid.Row="2"
-                Background="#10131F"
-                BorderBrush="#303A56"
-                BorderThickness="1"
-                CornerRadius="9"
-                Padding="10"
-                Margin="0,10,0,0">
+                            Background="#10131F"
+                            BorderBrush="#303A56"
+                            BorderThickness="1"
+                            CornerRadius="9"
+                            Padding="10"
+                            Margin="0,10,0,0">
 
                         <Grid>
                             <Grid.RowDefinitions>

@@ -67,6 +67,7 @@ class AuthHttpIntegrationTests(unittest.TestCase):
         registered = self.register()
         self.assertEqual(registered.status_code, 200)
         payload = registered.json()
+        self.assertEqual(payload["role"], "Admin")
         self.assertEqual(payload["token_type"], "bearer")
         self.assertIn("access_token", payload)
         self.assertNotIn("password_hash", payload)
@@ -83,6 +84,30 @@ class AuthHttpIntegrationTests(unittest.TestCase):
         self.assertEqual(profile.status_code, 200)
         self.assertEqual(profile.json()["email"], "http@example.test")
 
+    def test_later_registration_is_student_and_cannot_supply_admin_role(self):
+        self.assertEqual(self.register().json()["role"], "Admin")
+        second = self.client.post(
+            "/api/auth/register",
+            json={
+                "username": "second-user",
+                "email": "second@example.test",
+                "password": "correct-password",
+            },
+        )
+        self.assertEqual(second.status_code, 200, second.text)
+        self.assertEqual(second.json()["role"], "Student")
+
+        role_attempt = self.client.post(
+            "/api/auth/register",
+            json={
+                "username": "role-attempt",
+                "email": "role-attempt@example.test",
+                "password": "correct-password",
+                "role": "Admin",
+            },
+        )
+        self.assertEqual(role_attempt.status_code, 422)
+
     def test_protected_profile_rejects_missing_and_invalid_bearer(self):
         self.assertEqual(self.client.get("/api/users/me").status_code, 401)
         self.assertEqual(
@@ -91,7 +116,16 @@ class AuthHttpIntegrationTests(unittest.TestCase):
         )
 
     def test_role_is_checked_from_database_for_each_request(self):
-        response = self.register()
+        self.register()  # The first account is now the bootstrap administrator.
+        response = self.client.post(
+            "/api/auth/register",
+            json={
+                "username": "role-check-student",
+                "email": "role-check-student@example.test",
+                "password": "correct-password",
+            },
+        )
+        self.assertEqual(response.status_code, 200, response.text)
         token = response.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
         endpoint = "/api/capri/settings"
@@ -99,7 +133,7 @@ class AuthHttpIntegrationTests(unittest.TestCase):
 
         self.assertEqual(self.client.patch(endpoint, headers=headers, json=payload).status_code, 403)
         with Session(self.engine) as db:
-            user = db.query(User).filter_by(email="http@example.test").one()
+            user = db.query(User).filter_by(email="role-check-student@example.test").one()
             user.role = UserRole.ADMIN
             db.commit()
         self.assertEqual(self.client.patch(endpoint, headers=headers, json=payload).status_code, 200)

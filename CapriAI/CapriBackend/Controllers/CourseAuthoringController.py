@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -19,6 +21,7 @@ from Services.CourseAuthoringAIService import (
 from Services.CourseAuthoringService import submit_generated_course
 
 router = APIRouter(prefix="/api/courses/ai", tags=["AI Course Authoring"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("/generate", response_model=CourseDraftResultDTO)
@@ -29,7 +32,13 @@ def generate_course_draft_controller(
     try:
         return generate_course_draft(request)
     except CourseAuthoringAIError as ex:
-        raise HTTPException(502, "Capri could not generate a valid course draft") from ex
+        logger.error("Course generation failed: stage=%s http_status=%s", ex.stage, ex.http_status)
+        detail = (
+            "AI-провайдер временно недоступен. Попробуйте ещё раз позже."
+            if ex.http_status == 503
+            else "Capri не смог получить корректный черновик курса. Попробуйте ещё раз."
+        )
+        raise HTTPException(ex.http_status, detail) from ex
 
 
 @router.post("/revise", response_model=CourseDraftResultDTO)
@@ -40,7 +49,13 @@ def revise_course_draft_controller(
     try:
         return revise_course_draft(request)
     except CourseAuthoringAIError as ex:
-        raise HTTPException(502, "Capri could not revise the course draft") from ex
+        logger.error("Course revision failed: stage=%s http_status=%s", ex.stage, ex.http_status)
+        detail = (
+            "AI-провайдер временно недоступен. Попробуйте ещё раз позже."
+            if ex.http_status == 503
+            else "Capri не смог корректно изменить черновик. Попробуйте ещё раз."
+        )
+        raise HTTPException(ex.http_status, detail) from ex
 
 
 @router.post("/submit", response_model=CourseSubmissionResponseDTO, status_code=201)

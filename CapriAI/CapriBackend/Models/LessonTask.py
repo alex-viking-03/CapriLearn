@@ -1,4 +1,4 @@
-from sqlalchemy import String, Integer, Text, ForeignKey
+from sqlalchemy import String, Integer, Text, ForeignKey, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from Database import Base
@@ -13,6 +13,12 @@ class LessonTask(Base):
     instructions: Mapped[str] = mapped_column(Text, nullable=False)
     starter_code: Mapped[str] = mapped_column(Text, nullable=False)
     order: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    game_level_is_required: Mapped[bool] = mapped_column(
+    Boolean,
+    nullable=False,
+    default=False,
+    server_default="0")
 
     game_level: Mapped["GameLevel | None"] = relationship(
         back_populates="task",

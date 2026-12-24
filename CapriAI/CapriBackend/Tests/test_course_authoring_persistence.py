@@ -14,6 +14,7 @@ from DTOs.ModelDTOs.GeneratedCourseDTO import GeneratedCourseDTO
 from Enums.CourseStatus import CourseStatus
 from Enums.ProgrammingLanguages import ProgrammingLanguages
 from Enums.UserRole import UserRole
+from Models.AIConversation import AIConversation  # Register SQLAlchemy relationship targets.
 from Models.AIMessage import AIMessage
 from Models.Course import Course
 from Models.GameLevel import GameLevel
@@ -85,6 +86,7 @@ class CourseAuthoringPersistenceTests(unittest.TestCase):
                                 "instructions": "Reach the exit after collecting the item.",
                                 "starter_code": "",
                                 "order": 1,
+                                "game_level_is_required": True,
                                 "game_level": {
                                     "width": 5,
                                     "height": 5,
@@ -115,6 +117,8 @@ class CourseAuthoringPersistenceTests(unittest.TestCase):
         self.assertEqual(course.author_id, self.author.id)
         self.assertEqual(course.status, CourseStatus.PENDING_REVIEW)
         level = self.db.scalar(select(GameLevel))
+        task = self.db.scalar(select(LessonTask))
+        self.assertTrue(task.game_level_is_required)
         ids = [entity["Id"] for entity in level.entities]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(set(ids), {1, 2, 3})

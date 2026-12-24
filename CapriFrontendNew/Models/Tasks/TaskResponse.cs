@@ -24,5 +24,8 @@ namespace CapriFrontendNew.Models.Tasks
 
         [JsonPropertyName("order")]
         public int Order { get; set; }
+
+        [JsonPropertyName("game_level_is_required")]
+        public bool GameLevelIsRequired { get; set; } = false;
     }
 }

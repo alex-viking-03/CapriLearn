@@ -1,5 +1,7 @@
 import os
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -16,6 +18,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 from Controllers.AuthController import login, register
 from DTOs.ModelDTOs.UserDTO import LogInDTO, RegisterDTO
 from Database import Base
+from Enums.UserRole import UserRole
 from Models.User import User
 from Security.PasswordHasher import verify_password
 from Security.TokenService import decode_access_token
@@ -59,6 +62,7 @@ class AuthControllerTests(unittest.TestCase):
     def test_registration_returns_token_and_user_and_keeps_password_hashing(self):
         response = self._register()
 
+        self.assertEqual(response.role, UserRole.ADMIN)
         self.assertEqual(response.token_type, "bearer")
         self.assertEqual(decode_access_token(response.access_token), response.id)
         self.assertEqual(response.email, "student@example.test")
@@ -71,6 +75,53 @@ class AuthControllerTests(unittest.TestCase):
 
         user = self.db.get(User, response.id)
         self.assertTrue(verify_password("correct-password", user.password_hash))
+
+    def test_only_first_registration_is_admin(self):
+        first = self._register()
+        second = self._register("second", "second@example.test")
+        third = self._register("third", "third@example.test")
+
+        self.assertEqual(first.role, UserRole.ADMIN)
+        self.assertEqual(second.role, UserRole.STUDENT)
+        self.assertEqual(third.role, UserRole.STUDENT)
+
+    def test_registration_rejects_client_supplied_role(self):
+        with self.assertRaises(ValueError):
+            RegisterDTO(
+                username="admin-request",
+                email="admin-request@example.test",
+                password="correct-password",
+                role="Admin",
+            )
+
+    def test_concurrent_registration_creates_exactly_one_admin(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            engine = create_engine(
+                f"sqlite:///{temp_dir}/registration-race.db",
+                connect_args={"check_same_thread": False},
+            )
+            Base.metadata.create_all(engine, tables=[User.__table__])
+
+            def register(index):
+                with Session(engine) as db:
+                    return AuthService.register_user(
+                        RegisterDTO(
+                            username=f"race-{index}",
+                            email=f"race-{index}@example.test",
+                            password="correct-password",
+                        ),
+                        db,
+                    ).role
+
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                roles = list(executor.map(register, (1, 2)))
+            with Session(engine) as db:
+                stored_roles = db.query(User.role).all()
+            engine.dispose()
+
+        self.assertEqual(roles.count(UserRole.ADMIN), 1)
+        self.assertEqual(roles.count(UserRole.STUDENT), 1)
+        self.assertEqual(sum(role == UserRole.ADMIN for (role,) in stored_roles), 1)
 
     def test_login_returns_token_for_valid_credentials(self):
         registered = self._register()

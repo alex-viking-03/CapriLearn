@@ -13,9 +13,18 @@ from Models.User import User
 from Services.AdminService import (
     change_user_role as change_user_role_service,
     create_first_admin,
+    list_users as list_users_service,
 )
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
+
+
+@router.get("/users", response_model=list[UserDTO])
+def list_users(
+    _: User = Depends(require_roles(UserRole.ADMIN)),
+    db: Session = Depends(get_db),
+):
+    return list_users_service(db)
 
 
 @router.post("/setup", response_model=UserDTO)

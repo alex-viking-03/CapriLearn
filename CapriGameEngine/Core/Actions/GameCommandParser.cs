@@ -10,7 +10,7 @@ namespace CapriGameEngine.Core.Actions
             int entityId
             )
         {
-            JsonDocument document = JsonDocument.Parse(json);
+            using JsonDocument document = JsonDocument.Parse(json);
 
             if(document.RootElement.ValueKind != JsonValueKind.Array)
             {

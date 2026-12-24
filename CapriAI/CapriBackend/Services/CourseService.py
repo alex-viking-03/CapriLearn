@@ -268,6 +268,7 @@ def get_whole_user_progress(db: Session, user_id: int):
             "amount_of_tasks": progress["amount_of_tasks"],
             "completed_tasks": progress["completed_tasks"],
             "percentage": progress["percentage"],
+            "has_progress": lesson_progress["has_progress"],
             "lessons": lesson_progress["lessons"],
             "next_lesson_id": lesson_progress["next_lesson_id"],
         })

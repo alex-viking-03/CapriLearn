@@ -10,7 +10,7 @@ class GenerateCourseDraftRequestDTO(BaseModel):
 
     request: str = Field(min_length=10, max_length=8000)
     language: str = Field(min_length=1, max_length=50)
-    difficulty: int = Field(ge=1)
+    difficulty: int = Field(ge=1, le=5)
     target_audience: str = Field(min_length=1, max_length=500)
     lesson_count: int = Field(ge=1, le=30)
     additional_requirements: str = Field(default="", max_length=4000)

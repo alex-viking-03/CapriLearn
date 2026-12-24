@@ -3,6 +3,9 @@ using CapriFrontendNew.Models.Course;
 using CapriFrontendNew.Services;
 using System.Net;
 using System.Net.Http;
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -165,15 +168,35 @@ public partial class AICourseAuthoringPage : Page
         GenerateButton.IsEnabled = ReviseButton.IsEnabled = SubmitButton.IsEnabled = false;
         StatusText.Text = "Capri обрабатывает запрос…";
         try { await action(); }
-        catch (SessionExpiredException) { }
-        catch (HttpRequestException ex) { StatusText.Text = ex.StatusCode switch
+        catch (SessionExpiredException)
         {
-            HttpStatusCode.Forbidden => "У вас нет прав для этой операции.",
-            HttpStatusCode.UnprocessableEntity or HttpStatusCode.BadRequest => "Не удалось обработать запрос. Проверьте поля и попробуйте снова.",
-            null => "Не удалось связаться с Backend. Проверьте, что Capri запущен.",
-            _ => "Capri не выполнил запрос. Черновик сохранён на экране; попробуйте снова."
-        }; }
-        catch { StatusText.Text = "Операция не выполнена. Черновик сохранён на экране; попробуйте снова."; }
+            Trace.TraceWarning("Course authoring request was rejected because the session expired (HTTP 401).");
+        }
+        catch (HttpRequestException ex)
+        {
+            var detail = ExtractBackendDetail(ex.Message);
+            Trace.TraceError(
+                "Course authoring HTTP request failed (status {0}): {1}",
+                ex.StatusCode?.ToString() ?? "unavailable",
+                RedactSensitive(detail));
+
+            StatusText.Text = ex.StatusCode switch
+            {
+                HttpStatusCode.Forbidden => "У вас нет прав для этой операции.",
+                HttpStatusCode.UnprocessableEntity or HttpStatusCode.BadRequest =>
+                    $"Backend отклонил данные курса: {SummarizeBackendDetail(ex.Message)}",
+                null => "Не удалось связаться с Backend. Проверьте, что Capri запущен.",
+                _ => "Capri не выполнил запрос. Черновик сохранён на экране; попробуйте снова."
+            };
+        }
+        catch (Exception ex)
+        {
+            Trace.TraceError(
+                "Course authoring operation failed ({0}): {1}",
+                ex.GetType().Name,
+                RedactSensitive(ex.Message));
+            StatusText.Text = "Операция не выполнена. Черновик сохранён на экране; попробуйте снова.";
+        }
         finally
         {
             _busy = false;
@@ -181,6 +204,48 @@ public partial class AICourseAuthoringPage : Page
             ReviseButton.IsEnabled = _draft is not null;
             SubmitButton.IsEnabled = _draft is not null;
         }
+    }
+
+    private static string ExtractBackendDetail(string responseBody)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(responseBody);
+            if (!document.RootElement.TryGetProperty("detail", out var detail))
+                return "Backend returned an error without detail.";
+
+            if (detail.ValueKind == JsonValueKind.Array)
+            {
+                return string.Join("; ", detail.EnumerateArray().Select(item =>
+                {
+                    var location = item.TryGetProperty("loc", out var loc)
+                        ? string.Join(".", loc.EnumerateArray().Select(part => part.ToString()))
+                        : "request";
+                    var message = item.TryGetProperty("msg", out var msg) ? msg.ToString() : "invalid value";
+                    return $"{location}: {message}";
+                }));
+            }
+
+            return RedactSensitive(detail.ToString());
+        }
+        catch (JsonException)
+        {
+            return "Backend returned a non-JSON error response.";
+        }
+    }
+
+    private static string SummarizeBackendDetail(string responseBody)
+    {
+        var detail = ExtractBackendDetail(responseBody);
+        return detail.Length <= 500 ? detail : detail[..500] + "…";
+    }
+
+    private static string RedactSensitive(string value)
+    {
+        value = Regex.Replace(value, @"(?i)(bearer\s+)[^\s,;]+", "$1[REDACTED]");
+        value = Regex.Replace(value, @"(?i)\bsk-or-v1-[a-z0-9]+\b", "[REDACTED]");
+        value = Regex.Replace(value, @"\beyJ[\w-]+\.[\w-]+\.[\w-]+\b", "[REDACTED]");
+        return Regex.Replace(value, @"(?i)(api[_-]?key\s*[:=]\s*)[^\s,;]+", "$1[REDACTED]");
     }
 
     private void BackToCourses()

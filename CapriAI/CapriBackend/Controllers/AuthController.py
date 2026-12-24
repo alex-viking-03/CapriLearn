@@ -19,6 +19,8 @@ def register(request: RegisterDTO,
         raise HTTPException(409, "User with such email is already exists")
     elif user == "username_exists":
         raise HTTPException(409, "User with such username is already exists")
+    elif user == "registration_lock_unavailable":
+        raise HTTPException(503, "Registration is temporarily unavailable")
 
     user_dto = UserDTO.model_validate(user)
     return AuthResponseDTO(

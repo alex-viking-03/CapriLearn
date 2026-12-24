@@ -66,10 +66,18 @@
                         Margin="8,0,0,0"
                         Click="MyCoursesButton_Click"/>
 
+                <Button x:Name="AdminUsersButton"
+                        Content="Пользователи"
+                        Style="{StaticResource LinkButton}"
+                        Margin="8,0,0,0"
+                        Visibility="Collapsed"
+                        Click="AdminUsersButton_Click"/>
+
                 <Button x:Name="ProgressButton"
                         Content="Мой прогресс"
                         Style="{StaticResource LinkButton}"
-                        Margin="8,0,0,0"/>
+                        Margin="8,0,0,0"
+                        Click="ProgressButton_Click"/>
 
                 <Button x:Name="AssistantButton"
                         Content="ИИ-помощник"
@@ -130,7 +138,7 @@
                                     CornerRadius="4"
                                     Padding="8,5"
                                     HorizontalAlignment="Left">
-                                <TextBlock Text="ЗДЕСЬ ОТОБРАЖАЮТСЯ ТВОИ КУРСЫ"
+                                <TextBlock Text="ЗДЕСЬ ОТОБРАЖАЕТСЯ КАТАЛОГ КУРСОВ"
                                            Foreground="{StaticResource CapriAccentBrush}"
                                            FontSize="20"
                                            FontWeight="Bold"/>
@@ -155,7 +163,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="Кампании"
+                            <TextBlock Text="Каталог курсов"
                                Foreground="{StaticResource CapriTextBrush}"
                                FontSize="22"
                                FontWeight="Bold"
@@ -163,11 +171,60 @@
 
                     <Button Grid.Column="1"
                             x:Name="AllCoursesButton"
-                            Content="Все курсы  &#xE72A;"
+                            Content="Сбросить фильтры"
                             FontFamily="Segoe UI"
                             Style="{StaticResource LinkButton}"
-                            VerticalAlignment="Center"/>
+                            VerticalAlignment="Center"
+                            Click="ResetCourseFiltersButton_Click"/>
                 </Grid>
+
+                <Border Style="{StaticResource CapriPanel}"
+                        Padding="12"
+                        Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CourseSearchBox"
+                                 Style="{StaticResource CapriInput}"
+                                 Height="36"
+                                 MaxLength="150"
+                                 Margin="0,0,8,0"
+                                 ToolTip="Поиск по названию"
+                                 TextChanged="CourseFilter_TextChanged"/>
+                        <ComboBox x:Name="CourseLanguageFilter"
+                                  Grid.Column="1"
+                                  Height="36"
+                                  Margin="0,0,8,0"
+                                  SelectedIndex="0"
+                                  SelectionChanged="CourseFilter_SelectionChanged">
+                            <ComboBoxItem Content="Все языки" Tag=""/>
+                            <ComboBoxItem Content="Python" Tag="Python"/>
+                            <ComboBoxItem Content="C#" Tag="C#"/>
+                        </ComboBox>
+                        <TextBox x:Name="CourseDifficultyFilter"
+                                 Grid.Column="2"
+                                 Style="{StaticResource CapriInput}"
+                                 Height="36"
+                                 Margin="0,0,8,0"
+                                 MaxLength="3"
+                                 ToolTip="Сложность, целое число от 1"
+                                 TextChanged="CourseFilter_TextChanged"/>
+                        <Button Grid.Column="3"
+                                Content="Найти"
+                                Style="{StaticResource CapriPrimaryButton}"
+                                Padding="14,6"
+                                Click="ApplyCourseFiltersButton_Click"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock x:Name="CourseFilterStatus"
+                           Foreground="{StaticResource CapriMutedBrush}"
+                           FontSize="11"
+                           Margin="2,0,0,8"/>
 
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -228,35 +285,20 @@
                                                            Foreground="{StaticResource CapriMutedBrush}"
                                                            FontSize="10"
                                                            Margin="0,4,0,0"/>
-
-                                                <StackPanel Orientation="Horizontal"
-                                                            Margin="0,5,0,0">
-
-                                                    <TextBlock Text="{Binding CompletedTasks}"
+                                                <TextBlock Text="{Binding Description}"
+                                                           Foreground="{StaticResource CapriMutedBrush}"
+                                                           FontSize="11"
+                                                           TextWrapping="Wrap"
+                                                           MaxHeight="38"
+                                                           Margin="0,5,0,0"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                                    <TextBlock Text="Сложность: "
                                                                Foreground="{StaticResource CapriMutedBrush}"
                                                                FontSize="10"/>
-
-                                                    <TextBlock Text=" / "
-                                                               Foreground="{StaticResource CapriMutedBrush}"
-                                                               FontSize="10"/>
-
-                                                    <TextBlock Text="{Binding AmountOfTasks}"
-                                                               Foreground="{StaticResource CapriMutedBrush}"
-                                                               FontSize="10"/>
-
-                                                    <TextBlock Text=" заданий"
+                                                    <TextBlock Text="{Binding Difficulty}"
                                                                Foreground="{StaticResource CapriMutedBrush}"
                                                                FontSize="10"/>
                                                 </StackPanel>
-
-                                                <ProgressBar Height="5"
-                                                             Margin="0,7,0,0"
-                                                             Minimum="0"
-                                                             Maximum="100"
-                                                             Value="{Binding Percentage}"
-                                                             Background="#303A56"
-                                                             Foreground="{StaticResource CapriAccentBrush}"
-                                                             BorderThickness="0"/>
 
                                             </StackPanel>
 
@@ -264,13 +306,7 @@
                                                         VerticalAlignment="Center"
                                                         HorizontalAlignment="Right">
 
-                                                <TextBlock Text="{Binding Percentage, StringFormat={}{0:F0}%}"
-                                                           Foreground="{StaticResource CapriAccentBrush}"
-                                                           FontSize="12"
-                                                           FontWeight="Bold"
-                                                           HorizontalAlignment="Right"/>
-
-                                                <Button Content="Продолжить  &#xE72A;"
+                                                <Button Content="Открыть курс  &#xE72A;"
                                                         Style="{StaticResource LinkButton}"
                                                         Foreground="{StaticResource CapriAccentBrush}"
                                                         Margin="0,5,0,0"
@@ -284,51 +320,6 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1">
-
-                        <Border Style="{StaticResource CapriPanel}"
-                                Padding="13"
-                                Margin="0,0,0,9">
-                            <StackPanel>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <TextBlock x:Name="LevelText"
-                                               Text="Уровень 1"
-                                               Foreground="{StaticResource CapriTextBrush}"
-                                               FontSize="16"
-                                               FontWeight="Bold"/>
-
-                                    <Border Grid.Column="1"
-                                            Background="#303A56"
-                                            CornerRadius="4"
-                                            Padding="7,3">
-                                        <TextBlock x:Name="XPText"
-                                                   Text="0 XP"
-                                                   Foreground="{StaticResource CapriAccentBrush}"
-                                                   FontSize="10"/>
-                                    </Border>
-                                </Grid>
-
-                                <TextBlock x:Name="NextLevelText"
-                                           Text="0 XP до следующего уровня"
-                                           Foreground="{StaticResource CapriMutedBrush}"
-                                           FontSize="10"
-                                           Margin="0,10,0,8"/>
-
-                                <ProgressBar x:Name="LevelProgressBar"
-                                             Height="6"
-                                             Minimum="0"
-                                             Maximum="100"
-                                             Value="0"
-                                             Background="#303A56"
-                                             Foreground="{StaticResource CapriAccentBrush}"
-                                             BorderThickness="0"/>
-                            </StackPanel>
-                        </Border>
-
                         <Border Style="{StaticResource CapriPanel}"
                                 Padding="13">
                             <StackPanel>

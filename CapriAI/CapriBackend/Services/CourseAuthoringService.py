@@ -69,6 +69,7 @@ def submit_generated_course(
                     instructions=task_data.instructions,
                     starter_code=task_data.starter_code,
                     order=task_data.order,
+                    game_level_is_required=task_data.game_level_is_required,
                 )
                 db.add(task)
                 db.flush()
