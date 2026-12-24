@@ -372,6 +372,88 @@ class MvpUserFlowHttpTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ChangeUserRoleDTO(role="OWNER")
 
+    def test_manual_task_crud_requires_game_level_flag_and_preserves_order(self):
+        author = self.register("manual_task_author")
+        headers = self.headers(author)
+        course = self.client.post(
+            "/api/courses",
+            headers=headers,
+            json={"title": "Manual tasks", "description": "Task CRUD contract", "language": "Python", "difficulty": 1},
+        )
+        self.assertEqual(course.status_code, 200, course.text)
+        lesson = self.client.post(
+            "/api/lessons/",
+            headers=headers,
+            json={"course_id": course.json()["id"], "title": "Lesson", "description": "Task lesson", "order": 1},
+        )
+        self.assertEqual(lesson.status_code, 200, lesson.text)
+        lesson_id = lesson.json()["id"]
+
+        request_without_game_flag = {
+            "lesson_id": lesson_id,
+            "title": "First task",
+            "description": "Print a value.",
+            "instructions": "Print hello.",
+            "starter_code": "",
+            "order": 1,
+        }
+        missing_field = self.client.post("/api/tasks/", headers=headers, json=request_without_game_flag)
+        self.assertEqual(missing_field.status_code, 422)
+        self.assertIn("game_level_is_required", str(missing_field.json()["detail"]))
+
+        first = self.client.post(
+            "/api/tasks/",
+            headers=headers,
+            json={**request_without_game_flag, "game_level_is_required": False},
+        )
+        second = self.client.post(
+            "/api/tasks/",
+            headers=headers,
+            json={
+                **request_without_game_flag,
+                "title": "Second task",
+                "order": 2,
+                "game_level_is_required": True,
+            },
+        )
+        self.assertEqual(first.status_code, 200, first.text)
+        self.assertEqual(second.status_code, 200, second.text)
+        first_id = first.json()["id"]
+        second_id = second.json()["id"]
+        self.assertFalse(first.json()["game_level_is_required"])
+        self.assertTrue(second.json()["game_level_is_required"])
+
+        reloaded = self.client.get(f"/api/tasks/{first_id}", headers=headers)
+        self.assertEqual(reloaded.status_code, 200, reloaded.text)
+        self.assertEqual(reloaded.json()["title"], "First task")
+
+        updated = self.client.put(
+            f"/api/tasks/{first_id}/update",
+            headers=headers,
+            json={
+                "lesson_id": lesson_id,
+                "title": "First task edited",
+                "description": "Updated description.",
+                "instructions": "Print the updated value.",
+                "starter_code": "print('hello')",
+                "order": 3,
+                "game_level_is_required": False,
+            },
+        )
+        self.assertEqual(updated.status_code, 200, updated.text)
+        listed = self.client.get(f"/api/tasks/{lesson_id}/tasks", headers=headers)
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(
+            [(task["id"], task["order"]) for task in listed.json()],
+            [(second_id, 2), (first_id, 3)],
+        )
+        self.assertEqual(listed.json()[1]["title"], "First task edited")
+
+        deleted = self.client.delete(f"/api/tasks/{second_id}/delete", headers=headers)
+        self.assertEqual(deleted.status_code, 200, deleted.text)
+        remaining = self.client.get(f"/api/tasks/{lesson_id}/tasks", headers=headers)
+        self.assertEqual([task["id"] for task in remaining.json()], [first_id])
+
 
 if __name__ == "__main__":
     unittest.main()

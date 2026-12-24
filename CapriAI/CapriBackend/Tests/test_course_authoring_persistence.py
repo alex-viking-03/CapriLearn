@@ -75,7 +75,7 @@ class CourseAuthoringPersistenceTests(unittest.TestCase):
                             {
                                 "title": "Printing",
                                 "explanation": "This explanation is long enough for validation.",
-                                "code_example": "print('hello')",
+                                "code_example": "```python\nif ready:\n    print('hello')\nelse:\n    print('wait')\n```",
                                 "order": 1,
                             }
                         ],
@@ -123,6 +123,11 @@ class CourseAuthoringPersistenceTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(set(ids), {1, 2, 3})
         self.assertEqual(self.db.scalar(select(func.count(Lecture.id))), 1)
+        lecture = self.db.scalar(select(Lecture))
+        self.assertEqual(
+            lecture.code_example,
+            "```python\nif ready:\n    print('hello')\nelse:\n    print('wait')\n```",
+        )
 
     def test_failed_child_flush_rolls_back_entire_submission(self):
         def fail_task_flush(session, _flush_context, _instances):

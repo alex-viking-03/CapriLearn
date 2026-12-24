@@ -10,14 +10,12 @@ namespace CapriFrontendNew.Views
 {
     public partial class GameBoard : UserControl
     {
-        private const double BoardWidth = 400;
-        private const double BoardHeight = 400;
+        private const double DesignCellSize = 80;
 
         private int _mapWidth = 5;
         private int _mapHeight = 5;
 
-        private double _cellWidth;
-        private double _cellHeight;
+        private double _cellSize;
         private double _playerSize;
 
         private int _startX;
@@ -73,16 +71,22 @@ namespace CapriFrontendNew.Views
 
         private void UpdateCellSizes()
         {
-            _cellWidth = BoardWidth / _mapWidth;
-            _cellHeight = BoardHeight / _mapHeight;
+            // Viewbox chooses the smaller of the available-width and
+            // available-height scale factors for the whole map. The design
+            // cell remains square and the complete map stays centered/visible.
+            _cellSize = DesignCellSize;
+            double boardWidth = _cellSize * _mapWidth;
+            double boardHeight = _cellSize * _mapHeight;
 
-            _playerSize = Math.Min(_cellWidth, _cellHeight) * 0.5;
+            _playerSize = _cellSize * 0.5;
 
             _player.Width = _playerSize;
             _player.Height = _playerSize;
 
-            GameCanvas.Width = BoardWidth;
-            GameCanvas.Height = BoardHeight;
+            BoardSurface.Width = boardWidth;
+            BoardSurface.Height = boardHeight;
+            GameCanvas.Width = boardWidth;
+            GameCanvas.Height = boardHeight;
         }
 
         private void CreateMap()
@@ -143,11 +147,9 @@ namespace CapriFrontendNew.Views
                     _itemVisuals[(entity.X, entity.Y)] = visual;
                 }
 
-                double x = entity.X * _cellWidth +
-                           (_cellWidth - 40) / 2;
-
-                double y = entity.Y * _cellHeight +
-                           (_cellHeight - 40) / 2;
+                double visualSize = _cellSize * 0.5;
+                double x = entity.X * _cellSize + (_cellSize - visualSize) / 2;
+                double y = entity.Y * _cellSize + (_cellSize - visualSize) / 2;
 
                 Canvas.SetLeft(visual, x);
                 Canvas.SetTop(visual, y);
@@ -163,7 +165,7 @@ namespace CapriFrontendNew.Views
 
         private Rectangle CreateEntityVisual(Brush color)
         {
-            double size = Math.Min(_cellWidth, _cellHeight) * 0.5;
+            double size = _cellSize * 0.5;
 
             return new Rectangle
             {
@@ -200,11 +202,11 @@ namespace CapriFrontendNew.Views
                 if (action.ActionType != "MoveAction")
                     continue;
 
-                double targetX = action.To.X * _cellWidth +
-                                 (_cellWidth - _playerSize) / 2;
+                double targetX = action.To.X * _cellSize +
+                                 (_cellSize - _playerSize) / 2;
 
-                double targetY = action.To.Y * _cellHeight +
-                                 (_cellHeight - _playerSize) / 2;
+                double targetY = action.To.Y * _cellSize +
+                                 (_cellSize - _playerSize) / 2;
 
                 var animationX = new DoubleAnimation
                 {
@@ -235,11 +237,11 @@ namespace CapriFrontendNew.Views
             _player.BeginAnimation(Canvas.LeftProperty, null);
             _player.BeginAnimation(Canvas.TopProperty, null);
 
-            double x = _startX * _cellWidth +
-                       (_cellWidth - _playerSize) / 2;
+            double x = _startX * _cellSize +
+                       (_cellSize - _playerSize) / 2;
 
-            double y = _startY * _cellHeight +
-                       (_cellHeight - _playerSize) / 2;
+            double y = _startY * _cellSize +
+                       (_cellSize - _playerSize) / 2;
 
             Canvas.SetLeft(_player, x);
             Canvas.SetTop(_player, y);

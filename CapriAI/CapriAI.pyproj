@@ -25,7 +25,6 @@
     <Compile Include="CapriBackend\Config.py" />
     <Compile Include="CapriBackend\Controllers\AdminController.py" />
     <Compile Include="CapriBackend\Controllers\CapriController.py" />
-    <Compile Include="CapriBackend\Controllers\CodeExecutionController.py" />
     <Compile Include="CapriBackend\Controllers\CourseController.py" />
     <Compile Include="CapriBackend\Controllers\CourseAuthoringController.py" />
     <Compile Include="CapriBackend\Controllers\GameLevelController.py" />
@@ -40,7 +39,6 @@
     <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriMessageDTO.py" />
     <Compile Include="CapriBackend\DTOs\CapriDTOs\CapriTaskContextDTO.py" />
     <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeReviewResultDTO.py" />
-    <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeSubmissionRequestDTO.py" />
     <Compile Include="CapriBackend\DTOs\GameDTOs\GameLevelDTO.py" />
     <Compile Include="CapriBackend\DTOs\GameDTOs\GameResultDTO.py" />
     <Compile Include="CapriBackend\DTOs\ModelDTOs\CourseDTO.py" />
@@ -76,13 +74,11 @@
     <Compile Include="CapriBackend\Services\CapriAIService.py" />
     <Compile Include="CapriBackend\Services\CapriConversationService.py" />
     <Compile Include="CapriBackend\DTOs\CodeDTOs\CodeExecutionResult.py" />
-    <Compile Include="CapriBackend\Services\CodeExecutionService.py" />
     <Compile Include="CapriBackend\Services\CodeReviewAIService.py" />
     <Compile Include="CapriBackend\Services\GameLevelService.py" />
     <Compile Include="CapriBackend\Services\LectureService.py" />
     <Compile Include="CapriBackend\Services\LessonProgressService.py" />
     <Compile Include="CapriBackend\Services\LessonService.py" />
-    <Compile Include="CapriBackend\Services\PythonCodeRunner.py" />
     <Compile Include="Example.py" />
     <Compile Include="CapriBackend\init_db.py" />
     <Compile Include="CapriBackend\main.py" />

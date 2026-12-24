@@ -10,7 +10,6 @@ from Controllers import (AdminController,
                          TaskController,
                          UserController,
                          LessonController,
-                         CodeExecutionController,
                          LessonProgressController,
                          GameLevelController)
 
@@ -31,6 +30,5 @@ app.include_router(AuthController.router)
 app.include_router(AdminController.router)
 app.include_router(LectureController.router)
 app.include_router(LessonController.router)
-app.include_router(CodeExecutionController.router)
 app.include_router(LessonProgressController.router)
 app.include_router(GameLevelController.router)

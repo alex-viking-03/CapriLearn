@@ -9,6 +9,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace CapriFrontendNew.Pages
 {
@@ -24,6 +25,9 @@ namespace CapriFrontendNew.Pages
         private GameLevelAuthoringResponse? _gameLevel;
         private bool _syncingSelection;
         private bool _loading;
+        private bool _editorInitialized;
+        private int? _movingEntityId;
+        private readonly List<GameEntityPlacement> _gameEntities = new();
 
         public CourseEditorPage(UserResponse user, ApiClient api, UserSessionService session, int? courseId = null)
         {
@@ -32,6 +36,7 @@ namespace CapriFrontendNew.Pages
             _api = api;
             _session = session;
             _courseId = courseId;
+            _editorInitialized = true;
             Loaded += Page_Loaded;
         }
 
@@ -305,6 +310,8 @@ namespace CapriFrontendNew.Pages
             TaskInstructionsBox.Text = task?.Instructions ?? string.Empty;
             TaskStarterCodeBox.Text = task?.StarterCode ?? string.Empty;
             TaskOrderBox.Text = task?.Order.ToString() ?? "1";
+            GameLevelRequiredCheckBox.IsChecked = task?.GameLevelIsRequired ?? false;
+            GameLevelPanel.Visibility = task?.GameLevelIsRequired == true ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void TasksList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -317,14 +324,16 @@ namespace CapriFrontendNew.Pages
 
         private async Task SetTaskEditorAsync(TaskResponse? task)
         {
-            SetTaskEditor(task);
             _gameLevel = null;
+            _gameEntities.Clear();
+            _movingEntityId = null;
+            SetTaskEditor(task);
             if (task is null)
             {
                 GameLevelPanel.Visibility = Visibility.Collapsed;
+                RefreshGameMap();
                 return;
             }
-            GameLevelPanel.Visibility = Visibility.Visible;
             try
             {
                 var taskId = task.Id;
@@ -332,15 +341,7 @@ namespace CapriFrontendNew.Pages
                 if (_task?.Id != taskId || (TasksList.SelectedItem as TaskResponse)?.Id != taskId) return;
                 _gameLevel = gameLevel;
                 if (_gameLevel is not null)
-                {
-                    GameWidthBox.Text = _gameLevel.Width.ToString();
-                    GameHeightBox.Text = _gameLevel.Height.ToString();
-                    GameEntitiesBox.Text = JsonSerializer.Serialize(_gameLevel.Entities, JsonOptions);
-                    GameMechanicsBox.Text = _gameLevel.Mechanics.ValueKind == JsonValueKind.Undefined
-                        ? "{}" : JsonSerializer.Serialize(_gameLevel.Mechanics, JsonOptions);
-                    SaveGameLevelButton.Content = "Сохранить GameLevel";
-                    DeleteGameLevelButton.IsEnabled = true;
-                }
+                    LoadGameLevelIntoEditor(_gameLevel);
                 else PrepareNewGameLevel();
             }
             catch (SessionExpiredException) { throw; }
@@ -351,16 +352,291 @@ namespace CapriFrontendNew.Pages
             }
         }
 
-        private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-
         private void PrepareNewGameLevel()
         {
             _gameLevel = null;
-            GameWidthBox.Text = "8"; GameHeightBox.Text = "8";
-            GameEntitiesBox.Text = "[]";
-            GameMechanicsBox.Text = "{\"collect_items\":true,\"exit_requires_all_items\":true,\"wall_collision\":true,\"require_completion\":true}";
-            SaveGameLevelButton.Content = "Создать GameLevel";
-            DeleteGameLevelButton.IsEnabled = false;
+            _gameEntities.Clear();
+            GameWidthBox.Text = "8";
+            GameHeightBox.Text = "8";
+            CollectItemsCheckBox.IsChecked = true;
+            ExitRequiresAllItemsCheckBox.IsChecked = true;
+            WallCollisionCheckBox.IsChecked = true;
+            RequireCompletionCheckBox.IsChecked = true;
+            RefreshGameMap();
+        }
+
+        private void LoadGameLevelIntoEditor(GameLevelAuthoringResponse level)
+        {
+            GameWidthBox.Text = level.Width.ToString();
+            GameHeightBox.Text = level.Height.ToString();
+            _gameEntities.Clear();
+
+            var usedIds = new HashSet<int>();
+            foreach (var json in level.Entities)
+            {
+                if (json.ValueKind != JsonValueKind.Object) continue;
+                var type = ReadString(json, "Type", "type");
+                if (type is not ("Player" or "Exit" or "Wall" or "Item")) continue;
+                var id = ReadInt(json, "Id", "id");
+                if (id < 1 || usedIds.Contains(id)) id = NextEntityId(usedIds);
+                usedIds.Add(id);
+                _gameEntities.Add(new GameEntityPlacement
+                {
+                    Id = id,
+                    Type = type,
+                    X = ReadInt(json, "X", "x"),
+                    Y = ReadInt(json, "Y", "y")
+                });
+            }
+
+            CollectItemsCheckBox.IsChecked = ReadBool(level.Mechanics, true, "CollectItems", "collect_items");
+            ExitRequiresAllItemsCheckBox.IsChecked = ReadBool(level.Mechanics, true, "ExitRequiresAllItems", "exit_requires_all_items");
+            WallCollisionCheckBox.IsChecked = ReadBool(level.Mechanics, true, "WallCollision", "wall_collision");
+            RequireCompletionCheckBox.IsChecked = ReadBool(level.Mechanics, true, "RequireCompletion", "require_completion");
+            RefreshGameMap();
+        }
+
+        private static string ReadString(JsonElement element, params string[] names)
+        {
+            foreach (var property in element.EnumerateObject())
+                if (names.Any(name => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)) && property.Value.ValueKind == JsonValueKind.String)
+                    return property.Value.GetString() ?? string.Empty;
+            return string.Empty;
+        }
+
+        private static int ReadInt(JsonElement element, params string[] names)
+        {
+            foreach (var property in element.EnumerateObject())
+                if (names.Any(name => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)) && property.Value.TryGetInt32(out var value))
+                    return value;
+            return 0;
+        }
+
+        private static bool ReadBool(JsonElement element, bool fallback, params string[] names)
+        {
+            if (element.ValueKind != JsonValueKind.Object) return fallback;
+            foreach (var property in element.EnumerateObject())
+                if (names.Any(name => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)) &&
+                    (property.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)) return property.Value.GetBoolean();
+            return fallback;
+        }
+
+        private void RefreshGameMap()
+        {
+            GameMapGrid.Children.Clear();
+            if (!int.TryParse(GameWidthBox.Text, out var width) || width < 1 ||
+                !int.TryParse(GameHeightBox.Text, out var height) || height < 1)
+            {
+                UpdateGameLevelValidation();
+                return;
+            }
+
+            GameMapGrid.Columns = width;
+            GameMapGrid.Rows = height;
+            const double cellSize = 38;
+            GameMapGrid.Width = width * cellSize;
+            GameMapGrid.Height = height * cellSize;
+            for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var entity = _gameEntities.FirstOrDefault(item => item.X == x && item.Y == y);
+                var cell = new Border
+                {
+                    Tag = (x, y),
+                    Width = cellSize,
+                    Height = cellSize,
+                    Margin = new Thickness(1),
+                    CornerRadius = new CornerRadius(3),
+                    BorderThickness = new Thickness(1),
+                    BorderBrush = System.Windows.Media.Brushes.DimGray,
+                    Background = entity is null ? System.Windows.Media.Brushes.Transparent : EntityBrush(entity.Type),
+                    Child = new TextBlock
+                    {
+                        Text = entity?.Type switch { "Player" => "P", "Exit" => "E", "Wall" => "■", "Item" => "●", _ => string.Empty },
+                        Foreground = System.Windows.Media.Brushes.White,
+                        FontWeight = FontWeights.Bold,
+                        FontSize = 17,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
+                };
+                cell.MouseLeftButtonDown += GameMapCell_MouseLeftButtonDown;
+                GameMapGrid.Children.Add(cell);
+            }
+
+            var selectedId = (GameEntitiesList.SelectedItem as GameEntityPlacement)?.Id;
+            GameEntitiesList.ItemsSource = null;
+            GameEntitiesList.ItemsSource = _gameEntities.ToList();
+            if (selectedId is not null)
+                GameEntitiesList.SelectedItem = _gameEntities.FirstOrDefault(item => item.Id == selectedId);
+            UpdateGameLevelValidation();
+        }
+
+        private static System.Windows.Media.Brush EntityBrush(string type) => type switch
+        {
+            "Player" => System.Windows.Media.Brushes.DodgerBlue,
+            "Exit" => System.Windows.Media.Brushes.SeaGreen,
+            "Wall" => System.Windows.Media.Brushes.SlateGray,
+            "Item" => System.Windows.Media.Brushes.DarkGoldenrod,
+            _ => System.Windows.Media.Brushes.Transparent
+        };
+
+        private void GameSize_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_editorInitialized) RefreshGameMap();
+        }
+
+        private void GameMechanic_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_editorInitialized) UpdateGameLevelValidation();
+        }
+
+        private void UpdateGameLevelValidation()
+        {
+            if (GameLevelValidationText is null) return;
+            if (TryValidateGameLevel(out _, out _, out var error))
+            {
+                GameLevelValidationText.Text = "Уровень валиден и готов к сохранению.";
+                GameLevelValidationText.Foreground = System.Windows.Media.Brushes.LightGreen;
+            }
+            else
+            {
+                GameLevelValidationText.Text = error;
+                GameLevelValidationText.Foreground = System.Windows.Media.Brushes.OrangeRed;
+            }
+        }
+
+        private void GameLevelRequiredCheckBox_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!_editorInitialized || GameLevelPanel is null) return;
+            var enabled = GameLevelRequiredCheckBox.IsChecked == true;
+            GameLevelPanel.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+            if (enabled && _gameLevel is null && _gameEntities.Count == 0)
+                PrepareNewGameLevel();
+            else UpdateGameLevelValidation();
+        }
+
+        private void GameMapCell_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is not Border { Tag: ValueTuple<int, int> position }) return;
+            var (x, y) = position;
+            var occupant = _gameEntities.FirstOrDefault(item => item.X == x && item.Y == y);
+            if (_movingEntityId is int movingId)
+            {
+                var moving = _gameEntities.FirstOrDefault(item => item.Id == movingId);
+                if (moving is null) { _movingEntityId = null; return; }
+                if (occupant is not null && occupant.Id != moving.Id)
+                { StatusText.Text = "Клетка уже занята."; return; }
+                moving.X = x; moving.Y = y;
+                _movingEntityId = null;
+            }
+            else
+            {
+                if (occupant is not null) { GameEntitiesList.SelectedItem = occupant; return; }
+                var type = (GameEntityTypeBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+                if (type is not ("Player" or "Exit" or "Wall" or "Item")) return;
+                if (type == "Player")
+                {
+                    var player = _gameEntities.FirstOrDefault(item => item.Type == "Player");
+                    if (player is null) _gameEntities.Add(new GameEntityPlacement { Id = NextEntityId(_gameEntities.Select(item => item.Id)), Type = type, X = x, Y = y });
+                    else { player.X = x; player.Y = y; }
+                }
+                else _gameEntities.Add(new GameEntityPlacement { Id = NextEntityId(_gameEntities.Select(item => item.Id)), Type = type, X = x, Y = y });
+            }
+            RefreshGameMap();
+            e.Handled = true;
+        }
+
+        private void GameEntitiesList_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
+
+        private void MoveGameEntity_Click(object sender, RoutedEventArgs e)
+        {
+            if (GameEntitiesList.SelectedItem is not GameEntityPlacement entity) return;
+            _movingEntityId = entity.Id;
+            StatusText.Text = $"Перемещение {entity.Type}: выберите свободную клетку.";
+        }
+
+        private void DeleteGameEntity_Click(object sender, RoutedEventArgs e)
+        {
+            if (GameEntitiesList.SelectedItem is not GameEntityPlacement entity) return;
+            _gameEntities.Remove(entity);
+            if (_movingEntityId == entity.Id) _movingEntityId = null;
+            RefreshGameMap();
+        }
+
+        private static int NextEntityId(IEnumerable<int> ids)
+        {
+            var used = ids.ToHashSet();
+            var candidate = 1;
+            while (used.Contains(candidate)) candidate++;
+            return candidate;
+        }
+
+        private bool TryValidateGameLevel(out int width, out int height, out string error)
+        {
+            width = 0;
+            height = 0;
+            error = string.Empty;
+            if (!int.TryParse(GameWidthBox.Text, out width) || width < 1 ||
+                !int.TryParse(GameHeightBox.Text, out height) || height < 1)
+            { error = "Ширина и высота должны быть положительными целыми числами."; return false; }
+            if (_gameEntities.Count(item => item.Type == "Player") != 1)
+            { error = "На карте должен быть ровно один Player."; return false; }
+            if (_gameEntities.Count(item => item.Type == "Exit") != 1)
+            { error = "На карте должен быть ровно один Exit."; return false; }
+            var mapWidth = width;
+            var mapHeight = height;
+            if (_gameEntities.Any(item => item.X < 0 || item.X >= mapWidth || item.Y < 0 || item.Y >= mapHeight))
+            { error = "Все сущности должны находиться внутри карты."; return false; }
+            foreach (var group in _gameEntities.GroupBy(item => (item.X, item.Y)).Where(group => group.Count() > 1))
+            {
+                if (group.Any(item => item.Type == "Wall"))
+                {
+                    var overlappingType = group.First(item => item.Type != "Wall").Type;
+                    error = $"{overlappingType} не может находиться на клетке Wall ({group.Key.X}, {group.Key.Y}).";
+                }
+                else error = $"Клетка ({group.Key.X}, {group.Key.Y}) занята несколькими сущностями.";
+                return false;
+            }
+            if (_gameEntities.Any(item => item.Id < 1) || _gameEntities.Select(item => item.Id).Distinct().Count() != _gameEntities.Count)
+            { error = "ID сущностей должны быть положительными и уникальными."; return false; }
+            var hasItems = _gameEntities.Any(item => item.Type == "Item");
+            if (ExitRequiresAllItemsCheckBox.IsChecked == true && hasItems && CollectItemsCheckBox.IsChecked != true)
+            { error = "ExitRequiresAllItems включён, но CollectItems выключен: предметы нельзя собрать."; return false; }
+            return true;
+        }
+
+        private bool TryBuildGameLevelRequest(int taskId, out GameLevelAuthoringRequest request, out string error)
+        {
+            request = new GameLevelAuthoringRequest();
+            if (!TryValidateGameLevel(out var width, out var height, out error)) return false;
+            request = new GameLevelAuthoringRequest
+            {
+                TaskId = taskId,
+                Width = width,
+                Height = height,
+                Entities = _gameEntities.Select(item => new Dictionary<string, object?>
+                {
+                    ["Id"] = item.Id, ["Type"] = item.Type, ["X"] = item.X, ["Y"] = item.Y
+                }).ToList(),
+                Mechanics = new Dictionary<string, object?>
+                {
+                    ["CollectItems"] = CollectItemsCheckBox.IsChecked == true,
+                    ["ExitRequiresAllItems"] = ExitRequiresAllItemsCheckBox.IsChecked == true,
+                    ["WallCollision"] = WallCollisionCheckBox.IsChecked == true,
+                    ["RequireCompletion"] = RequireCompletionCheckBox.IsChecked == true
+                }
+            };
+            return true;
+        }
+
+        private async Task<GameLevelAuthoringResponse?> SaveGameLevelAsync(int taskId)
+        {
+            if (!TryBuildGameLevelRequest(taskId, out var request, out var error))
+                throw new InvalidOperationException(error);
+            return _gameLevel is null
+                ? await _api.PostAsync<GameLevelAuthoringRequest, GameLevelAuthoringResponse>("/api/game-levels/", request)
+                : await _api.PutAsync<GameLevelAuthoringRequest, GameLevelAuthoringResponse>($"/api/game-levels/{_gameLevel.Id}", request);
         }
 
         private async void AddTask_Click(object sender, RoutedEventArgs e)
@@ -369,7 +645,7 @@ namespace CapriFrontendNew.Pages
             var order = (TasksList.ItemsSource as IEnumerable<TaskResponse>)?.Select(x => x.Order).DefaultIfEmpty(0).Max() + 1 ?? 1;
             try
             {
-                var item = await _api.PostAsync<TaskAuthoringRequest, TaskResponse>("/api/tasks/", new TaskAuthoringRequest { LessonId = lesson.Id, Title = "Новое задание", Description = string.Empty, Instructions = string.Empty, StarterCode = string.Empty, Order = order });
+                var item = await _api.PostAsync<TaskAuthoringRequest, TaskResponse>("/api/tasks/", new TaskAuthoringRequest { LessonId = lesson.Id, Title = "Новое задание", Description = string.Empty, Instructions = string.Empty, StarterCode = string.Empty, Order = order, GameLevelIsRequired = false });
                 if (item is not null) await LoadLessonContentAsync(lesson, selectTaskId: item.Id);
             }
             catch (SessionExpiredException) { }
@@ -381,15 +657,45 @@ namespace CapriFrontendNew.Pages
             if (LessonsList.SelectedItem is not LessonResponse lesson) return;
             if (string.IsNullOrWhiteSpace(TaskTitleBox.Text) || string.IsNullOrWhiteSpace(TaskDescriptionBox.Text) || !int.TryParse(TaskOrderBox.Text, out var order) || order < 1)
             { MessageBox.Show("Укажите название, условие и положительный номер порядка."); return; }
-            var request = new TaskAuthoringRequest { LessonId = lesson.Id, Title = TaskTitleBox.Text.Trim(), Description = TaskDescriptionBox.Text.Trim(), Instructions = TaskInstructionsBox.Text.Trim(), StarterCode = TaskStarterCodeBox.Text, Order = order };
+            var gameRequired = GameLevelRequiredCheckBox.IsChecked == true;
+            if (gameRequired && !TryValidateGameLevel(out _, out _, out var validationError))
+            { MessageBox.Show(validationError, "Некорректный игровой уровень", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+            var request = new TaskAuthoringRequest { LessonId = lesson.Id, Title = TaskTitleBox.Text.Trim(), Description = TaskDescriptionBox.Text.Trim(), Instructions = TaskInstructionsBox.Text.Trim(), StarterCode = TaskStarterCodeBox.Text, Order = order, GameLevelIsRequired = false };
             try
             {
                 var item = _task is null
                     ? await _api.PostAsync<TaskAuthoringRequest, TaskResponse>("/api/tasks/", request)
                     : await _api.PutAsync<TaskAuthoringRequest, TaskResponse>($"/api/tasks/{_task.Id}/update", request);
+                if (item is null) return;
+
+                if (gameRequired)
+                {
+                    _gameLevel = await SaveGameLevelAsync(item.Id);
+                    if (_gameLevel is null) throw new InvalidOperationException("Backend не вернул сохранённый GameLevel.");
+                    item = await _api.PutAsync<TaskAuthoringRequest, TaskResponse>($"/api/tasks/{item.Id}/update", new TaskAuthoringRequest
+                    {
+                        LessonId = lesson.Id, Title = request.Title, Description = request.Description,
+                        Instructions = request.Instructions, StarterCode = request.StarterCode,
+                        Order = request.Order, GameLevelIsRequired = true
+                    });
+                }
+                else
+                {
+                    if (_gameLevel is not null)
+                    {
+                        await _api.DeleteAsync<ActionMessageResponse>($"/api/game-levels/{_gameLevel.Id}");
+                        _gameLevel = null;
+                    }
+                }
                 if (item is not null) await LoadLessonContentAsync(lesson, selectTaskId: item.Id);
             }
             catch (SessionExpiredException) { }
+            catch (InvalidOperationException ex) { MessageBox.Show(ex.Message, "Некорректный игровой уровень", MessageBoxButton.OK, MessageBoxImage.Information); }
+            catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.UnprocessableEntity && gameRequired)
+            {
+                GameLevelValidationText.Text = AuthoringErrorFormatter.Format(ex);
+                GameLevelValidationText.Foreground = System.Windows.Media.Brushes.OrangeRed;
+            }
             catch (Exception ex) { ShowError(ex); }
         }
 
@@ -405,37 +711,13 @@ namespace CapriFrontendNew.Pages
             catch (Exception ex) { ShowError(ex); }
         }
 
-        private async void SaveGameLevel_Click(object sender, RoutedEventArgs e)
+        private sealed class GameEntityPlacement
         {
-            if (_task is null) return;
-            if (!int.TryParse(GameWidthBox.Text, out var width) || width < 1 || !int.TryParse(GameHeightBox.Text, out var height) || height < 1)
-            { MessageBox.Show("Ширина и высота должны быть положительными целыми числами."); return; }
-            try
-            {
-                using var entitiesDoc = JsonDocument.Parse(GameEntitiesBox.Text);
-                using var mechanicsDoc = JsonDocument.Parse(GameMechanicsBox.Text);
-                if (entitiesDoc.RootElement.ValueKind != JsonValueKind.Array || mechanicsDoc.RootElement.ValueKind != JsonValueKind.Object)
-                { MessageBox.Show("Entities должен быть JSON-массивом, а Mechanics — JSON-объектом."); return; }
-                var entities = JsonSerializer.Deserialize<List<Dictionary<string, object?>>>(GameEntitiesBox.Text) ?? new();
-                var mechanics = JsonSerializer.Deserialize<Dictionary<string, object?>>(GameMechanicsBox.Text) ?? new();
-                var request = new GameLevelAuthoringRequest { TaskId = _task.Id, Width = width, Height = height, Entities = entities, Mechanics = mechanics };
-                _gameLevel = _gameLevel is null
-                    ? await _api.PostAsync<GameLevelAuthoringRequest, GameLevelAuthoringResponse>("/api/game-levels/", request)
-                    : await _api.PutAsync<GameLevelAuthoringRequest, GameLevelAuthoringResponse>($"/api/game-levels/{_gameLevel.Id}", request);
-                if (_gameLevel is not null) await SetTaskEditorAsync(_task);
-            }
-            catch (SessionExpiredException) { }
-            catch (JsonException) { MessageBox.Show("Проверьте JSON в Entities и Mechanics.", "Ошибка формата", MessageBoxButton.OK, MessageBoxImage.Information); }
-            catch (Exception ex) { ShowError(ex); }
-        }
-
-        private async void DeleteGameLevel_Click(object sender, RoutedEventArgs e)
-        {
-            if (_gameLevel is null || _task is null) return;
-            if (MessageBox.Show("Удалить игровой уровень задания?", "Удаление GameLevel", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
-            try { await _api.DeleteAsync<ActionMessageResponse>($"/api/game-levels/{_gameLevel.Id}"); await SetTaskEditorAsync(_task); }
-            catch (SessionExpiredException) { }
-            catch (Exception ex) { ShowError(ex); }
+            public int Id { get; set; }
+            public string Type { get; set; } = string.Empty;
+            public int X { get; set; }
+            public int Y { get; set; }
+            public string Display => $"{Type} · ({X}, {Y}) · ID {Id}";
         }
 
         private async void Submit_Click(object sender, RoutedEventArgs e)

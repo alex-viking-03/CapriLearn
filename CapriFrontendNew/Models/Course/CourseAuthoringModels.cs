@@ -98,6 +98,8 @@ namespace CapriFrontendNew.Models.Course
         public string StarterCode { get; set; } = string.Empty;
         [JsonPropertyName("order")]
         public int Order { get; set; }
+        [JsonPropertyName("game_level_is_required")]
+        public bool GameLevelIsRequired { get; set; }
     }
 
     public sealed class GameLevelAuthoringResponse

@@ -16,8 +16,8 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock x:Name="HeaderText" Text="Редактор курса" Foreground="{StaticResource Text}" FontSize="25" FontWeight="Bold"/>
-                <TextBlock x:Name="StatusText" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
+                <TextBlock x:Name="HeaderText" Text="Редактор курса" Foreground="{StaticResource CapriTextBrush}" FontSize="25" FontWeight="Bold"/>
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource CapriMutedBrush}" Margin="0,4,0,0"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="Мои курсы" Style="{StaticResource LinkButton}" Click="Back_Click"/>
@@ -32,7 +32,7 @@
             <StackPanel>
                         <Border Style="{StaticResource CapriPanel}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="Информация о курсе" Foreground="{StaticResource Text}" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="Информация о курсе" Foreground="{StaticResource CapriTextBrush}" FontSize="17" FontWeight="Bold"/>
                         <TextBlock Text="Название" Style="{StaticResource CapriMutedText}"/>
                         <TextBox x:Name="CourseTitleBox" Style="{StaticResource CapriInput}" MaxLength="150"/>
                         <TextBlock Text="Описание" Style="{StaticResource CapriMutedText}"/>
@@ -57,16 +57,16 @@
 
                 <Border x:Name="StructurePanel" Style="{StaticResource CapriPanel}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="Структура курса" Foreground="{StaticResource Text}" FontSize="17" FontWeight="Bold"/>
-                        <TextBlock Text="Уроки содержат независимые лекционные блоки и практические задания. Меняйте порядок числом в поле «Порядок»." Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <TextBlock Text="Структура курса" Foreground="{StaticResource CapriTextBrush}" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="Уроки содержат независимые лекционные блоки и практические задания. Меняйте порядок числом в поле «Порядок»." Foreground="{StaticResource CapriMutedBrush}" TextWrapping="Wrap" Margin="0,4,0,12"/>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,16,0">
                                 <Button x:Name="AddLessonButton" Content="＋ Добавить урок" Style="{StaticResource CapriPrimaryButton}" HorizontalAlignment="Left" Click="AddLesson_Click"/>
-                                <ListBox x:Name="LessonsList" DisplayMemberPath="Title" SelectionChanged="LessonsList_SelectionChanged" Background="#141A2B" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}" MinHeight="200"/>
+                                <ListBox x:Name="LessonsList" DisplayMemberPath="Title" SelectionChanged="LessonsList_SelectionChanged" Background="#141A2B" Foreground="{StaticResource CapriTextBrush}" BorderBrush="{StaticResource CapriPanelBorderBrush}" MinHeight="200"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="Урок" Foreground="{StaticResource Accent}" FontSize="15" FontWeight="Bold"/>
+                                <TextBlock Text="Урок" Foreground="{StaticResource CapriAccentBrush}" FontSize="15" FontWeight="Bold"/>
                                 <TextBlock Text="Название" Style="{StaticResource CapriMutedText}"/>
                                 <TextBox x:Name="LessonTitleBox" Style="{StaticResource CapriInput}"/>
                                 <TextBlock Text="Описание" Style="{StaticResource CapriMutedText}"/>
@@ -79,9 +79,9 @@
                                 </WrapPanel>
 
                                 <Separator Margin="0,14"/>
-                                <TextBlock Text="Lecture · смысловые блоки урока" Foreground="{StaticResource Accent}" FontSize="15" FontWeight="Bold"/>
+                                <TextBlock Text="Lecture · смысловые блоки урока" Foreground="{StaticResource CapriAccentBrush}" FontSize="15" FontWeight="Bold"/>
                                 <WrapPanel>
-                                    <ListBox x:Name="LecturesList" DisplayMemberPath="Title" SelectionChanged="LecturesList_SelectionChanged" Width="280" Height="110" Background="#141A2B" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"/>
+                                    <ListBox x:Name="LecturesList" DisplayMemberPath="Title" SelectionChanged="LecturesList_SelectionChanged" Width="280" Height="110" Background="#141A2B" Foreground="{StaticResource CapriTextBrush}" BorderBrush="{StaticResource CapriPanelBorderBrush}"/>
                                     <StackPanel Margin="12,0,0,0" Width="420">
                                         <TextBlock Text="Название блока" Style="{StaticResource CapriMutedText}"/>
                                         <TextBox x:Name="LectureTitleBox" Style="{StaticResource CapriInput}"/>
@@ -100,9 +100,9 @@
                                 </WrapPanel>
 
                                 <Separator Margin="0,14"/>
-                                <TextBlock Text="Практические задания" Foreground="{StaticResource Accent}" FontSize="15" FontWeight="Bold"/>
+                                <TextBlock Text="Практические задания" Foreground="{StaticResource CapriAccentBrush}" FontSize="15" FontWeight="Bold"/>
                                 <WrapPanel>
-                                    <ListBox x:Name="TasksList" DisplayMemberPath="Title" SelectionChanged="TasksList_SelectionChanged" Width="280" Height="110" Background="#141A2B" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"/>
+                                    <ListBox x:Name="TasksList" DisplayMemberPath="Title" SelectionChanged="TasksList_SelectionChanged" Width="280" Height="110" Background="#141A2B" Foreground="{StaticResource CapriTextBrush}" BorderBrush="{StaticResource CapriPanelBorderBrush}"/>
                                     <StackPanel Margin="12,0,0,0" Width="420">
                                         <TextBlock Text="Название задания" Style="{StaticResource CapriMutedText}"/>
                                         <TextBox x:Name="TaskTitleBox" Style="{StaticResource CapriInput}"/>
@@ -114,6 +114,12 @@
                                         <TextBox x:Name="TaskStarterCodeBox" Style="{StaticResource CapriInput}" MinHeight="65" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas"/>
                                         <TextBlock Text="Порядок" Style="{StaticResource CapriMutedText}"/>
                                         <TextBox x:Name="TaskOrderBox" Style="{StaticResource CapriInput}" Width="90" HorizontalAlignment="Left"/>
+                                        <CheckBox x:Name="GameLevelRequiredCheckBox"
+                                                  Content="Игровое задание"
+                                                  Foreground="{StaticResource CapriTextBrush}"
+                                                  Margin="0,12,0,2"
+                                                  Checked="GameLevelRequiredCheckBox_Changed"
+                                                  Unchecked="GameLevelRequiredCheckBox_Changed"/>
                                         <WrapPanel>
                                             <Button Content="＋ Новое задание" Style="{StaticResource CapriSecondaryButton}" Click="AddTask_Click"/>
                                             <Button x:Name="SaveTaskButton" Content="Сохранить" Style="{StaticResource CapriPrimaryButton}" Click="SaveTask_Click"/>
@@ -122,21 +128,35 @@
                                     </StackPanel>
                                 </WrapPanel>
 
-                                <Border x:Name="GameLevelPanel" Background="#141A2B" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,14,0,0" Visibility="Collapsed">
-                                    <StackPanel>
-                                        <TextBlock Text="GameLevel · существующий формат Capri" Foreground="{StaticResource Accent}" FontSize="15" FontWeight="Bold"/>
+                                <Border x:Name="GameLevelPanel" Background="#141A2B" BorderBrush="{StaticResource CapriPanelBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,14,0,0" Visibility="Collapsed">
+                                    <StackPanel Width="420">
+                                        <TextBlock Text="GameLevel · существующий формат Capri" Foreground="{StaticResource CapriAccentBrush}" FontSize="15" FontWeight="Bold"/>
                                         <WrapPanel>
-                                            <StackPanel Margin="0,0,12,0"><TextBlock Text="Ширина" Style="{StaticResource CapriMutedText}"/><TextBox x:Name="GameWidthBox" Style="{StaticResource CapriInput}" Width="80" Text="8"/></StackPanel>
-                                            <StackPanel><TextBlock Text="Высота" Style="{StaticResource CapriMutedText}"/><TextBox x:Name="GameHeightBox" Style="{StaticResource CapriInput}" Width="80" Text="8"/></StackPanel>
+                                            <StackPanel Margin="0,0,12,0"><TextBlock Text="Ширина" Style="{StaticResource CapriMutedText}"/><TextBox x:Name="GameWidthBox" Style="{StaticResource CapriInput}" Width="80" Text="8" TextChanged="GameSize_TextChanged"/></StackPanel>
+                                            <StackPanel><TextBlock Text="Высота" Style="{StaticResource CapriMutedText}"/><TextBox x:Name="GameHeightBox" Style="{StaticResource CapriInput}" Width="80" Text="8" TextChanged="GameSize_TextChanged"/></StackPanel>
                                         </WrapPanel>
-                                        <TextBlock Text="Entities · JSON-массив объектов" Style="{StaticResource CapriMutedText}"/>
-                                        <TextBox x:Name="GameEntitiesBox" Style="{StaticResource CapriInput}" MinHeight="100" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas" Text="[]"/>
-                                        <TextBlock Text="Mechanics · JSON-объект" Style="{StaticResource CapriMutedText}"/>
-                                        <TextBox x:Name="GameMechanicsBox" Style="{StaticResource CapriInput}" MinHeight="80" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas"/>
-                                        <WrapPanel>
-                                            <Button x:Name="SaveGameLevelButton" Content="Создать GameLevel" Style="{StaticResource CapriPrimaryButton}" Click="SaveGameLevel_Click"/>
-                                            <Button x:Name="DeleteGameLevelButton" Content="Удалить GameLevel" Style="{StaticResource CapriSecondaryButton}" Click="DeleteGameLevel_Click"/>
+                                        <WrapPanel Margin="0,4,0,4">
+                                            <CheckBox x:Name="CollectItemsCheckBox" Content="CollectItems" IsChecked="True" Foreground="{StaticResource CapriTextBrush}" Margin="0,4,12,4" Checked="GameMechanic_Changed" Unchecked="GameMechanic_Changed"/>
+                                            <CheckBox x:Name="ExitRequiresAllItemsCheckBox" Content="ExitRequiresAllItems" IsChecked="True" Foreground="{StaticResource CapriTextBrush}" Margin="0,4,12,4" Checked="GameMechanic_Changed" Unchecked="GameMechanic_Changed"/>
+                                            <CheckBox x:Name="WallCollisionCheckBox" Content="WallCollision" IsChecked="True" Foreground="{StaticResource CapriTextBrush}" Margin="0,4,12,4" Checked="GameMechanic_Changed" Unchecked="GameMechanic_Changed"/>
+                                            <CheckBox x:Name="RequireCompletionCheckBox" Content="RequireCompletion" IsChecked="True" Foreground="{StaticResource CapriTextBrush}" Margin="0,4,12,4" Checked="GameMechanic_Changed" Unchecked="GameMechanic_Changed"/>
                                         </WrapPanel>
+                                        <TextBlock x:Name="GameLevelValidationText" Style="{StaticResource CapriMutedText}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                                        <TextBlock Text="Выберите тип и нажмите на свободную клетку. Для перемещения выберите сущность, нажмите «Переместить» и выберите клетку." Style="{StaticResource CapriMutedText}" TextWrapping="Wrap"/>
+                                        <WrapPanel Margin="0,4,0,6">
+                                            <ComboBox x:Name="GameEntityTypeBox" Width="112" SelectedIndex="0">
+                                                <ComboBoxItem Content="Player"/>
+                                                <ComboBoxItem Content="Exit"/>
+                                                <ComboBoxItem Content="Wall"/>
+                                                <ComboBoxItem Content="Item"/>
+                                            </ComboBox>
+                                            <Button Content="Переместить" Style="{StaticResource CapriSecondaryButton}" Click="MoveGameEntity_Click"/>
+                                            <Button Content="Удалить элемент" Style="{StaticResource CapriSecondaryButton}" Click="DeleteGameEntity_Click"/>
+                                        </WrapPanel>
+                                        <ScrollViewer Height="320" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                            <UniformGrid x:Name="GameMapGrid" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </ScrollViewer>
+                                        <ListBox x:Name="GameEntitiesList" Height="90" Margin="0,8,0,0" DisplayMemberPath="Display" SelectionChanged="GameEntitiesList_SelectionChanged"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

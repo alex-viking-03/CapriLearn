@@ -21,6 +21,8 @@ from DTOs.ModelDTOs.CourseAuthoringDTO import GenerateCourseDraftRequestDTO
 from DTOs.ModelDTOs.GeneratedCourseDTO import GeneratedCourseDTO
 from Enums.Verdict import Verdict
 from Prompts.GameAPIContext import CAPRI_GAME_API_CONTEXT
+from Prompts.CourseGenerationSystemPrompt import COURSE_GENERATION_SYSTEM_PROMPT
+from Prompts.CourseRevisionSystemPrompt import COURSE_REVISION_SYSTEM_PROMPT
 from Services import CapriAIService, CodeReviewAIService, CourseAuthoringAIService
 from Services.CapriAIService import CapriAIRequestError
 from Services.CourseAuthoringAIService import CourseAuthoringAIError
@@ -219,6 +221,13 @@ class CodeReviewAIServiceTests(unittest.TestCase):
 
 
 class CourseAuthoringAIServiceTests(unittest.TestCase):
+    def test_course_prompts_preserve_markdown_python_examples(self):
+        for prompt in (COURSE_GENERATION_SYSTEM_PROMPT, COURSE_REVISION_SYSTEM_PROMPT):
+            with self.subTest(prompt=prompt[:32]):
+                self.assertIn("Markdown-блоком с языком `python`", prompt)
+                self.assertIn("переносы строк и отступы", prompt)
+                self.assertIn("starter_code", prompt)
+
     @staticmethod
     def ready_response(language="Python", difficulty=2):
         return (
